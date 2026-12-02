@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "orderId": "66666666-6666-4666-8666-666666666666",
+  "orderType": "DELIVERY",
+  "submittedAt": "2026-12-02T10:25:00Z",
+  "items": [
+    {
+      "productId": "salad",
+      "quantity": 1
+    }
+  ]
+}

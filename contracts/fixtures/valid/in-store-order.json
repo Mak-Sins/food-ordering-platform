@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "orderId": "22222222-2222-4222-8222-222222222222",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-02T10:05:00Z",
+  "items": [
+    {
+      "productId": "coffee",
+      "quantity": 1
+    }
+  ]
+}

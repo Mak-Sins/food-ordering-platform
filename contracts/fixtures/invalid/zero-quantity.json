@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "orderId": "88888888-8888-4888-8888-888888888888",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-02T10:35:00Z",
+  "items": [
+    {
+      "productId": "cake",
+      "quantity": 0
+    }
+  ]
+}

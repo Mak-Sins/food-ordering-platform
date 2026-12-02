@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "orderId": "77777777-7777-4777-8777-777777777777",
+  "orderType": "ONLINE",
+  "submittedAt": "2026-12-02T10:30:00Z",
+  "items": [
+    {
+      "productId": "pasta",
+      "quantity": 1
+    }
+  ]
+}

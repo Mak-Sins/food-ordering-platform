@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "orderId": "44444444-4444-4444-8444-444444444444",
+  "orderType": "ONLINE",
+  "submittedAt": "2026-12-02T10:15:00Z",
+  "items": [
+    {
+      "productId": "",
+      "quantity": 1
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 
 ## 1. Shared Order Contract
 
-- [ ] 1.1 Add the canonical version 1 JSON Schema under the platform `contracts/` area; verify it accepts the documented order envelope and rejects missing/invalid required fields and unsupported order types with a JSON Schema validator.
-- [ ] 1.2 Add valid online/in-store and invalid contract fixtures; verify each fixture's expected pass/fail result against the canonical schema.
+- [x] 1.1 Add the canonical version 1 JSON Schema under the platform `contracts/` area; verify it accepts the documented order envelope and rejects missing/invalid required fields and unsupported order types with a JSON Schema validator.
+- [x] 1.2 Add valid online/in-store and invalid contract fixtures; verify each fixture's expected pass/fail result against the canonical schema.
 
 ## 2. Local RabbitMQ and PostgreSQL Infrastructure
 

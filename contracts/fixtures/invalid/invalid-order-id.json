@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "orderId": "not-a-uuid",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-02T10:20:00Z",
+  "items": [
+    {
+      "productId": "tea",
+      "quantity": 1
+    }
+  ]
+}
