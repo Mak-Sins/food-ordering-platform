@@ -12,5 +12,5 @@
 
 ## 3. Platform Operations and Verification
 
-- [ ] 3.1 Document required configuration, startup/stop commands, health verification, volume persistence/reset cautions, and DLQ inspection/manual-redrive steps that reference the Router's configured topology; verify the startup instructions work from a clean platform checkout and the DLQ guidance matches the Router configuration when available.
-- [ ] 3.2 Run the schema-fixture and infrastructure checks together; verify all contract fixtures have their expected outcomes and RabbitMQ/PostgreSQL are healthy with database access isolated.
+- [x] 3.1 Document required configuration, startup/stop commands, health verification, volume persistence/reset cautions, and DLQ inspection/manual-redrive steps that reference the Router's configured topology; verify the startup instructions work from a clean platform checkout and the DLQ guidance matches the Router configuration when available.
+- [x] 3.2 Run the schema-fixture and infrastructure checks together; verify all contract fixtures have their expected outcomes and RabbitMQ/PostgreSQL are healthy with database access isolated.
