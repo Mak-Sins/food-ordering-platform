@@ -7,8 +7,8 @@
 
 ## 2. Local RabbitMQ and PostgreSQL Infrastructure
 
-- [ ] 2.1 Add an infrastructure-only `compose.yaml` with RabbitMQ and PostgreSQL on a private network, health checks, and named volumes; verify `docker compose config` succeeds and both containers become healthy after startup.
-- [ ] 2.2 Add PostgreSQL initialization for separate Online and In-Store logical databases and service-specific credentials, with local values sourced from an untracked `.env` and safe placeholders in `.env.example`; verify each credential accesses only its assigned database from a fresh named volume.
+- [x] 2.1 Add an infrastructure-only `compose.yaml` with RabbitMQ and PostgreSQL on a private network, health checks, and named volumes; verify `docker compose config` succeeds and both containers become healthy after startup.
+- [x] 2.2 Add PostgreSQL initialization for separate Online and In-Store logical databases and service-specific credentials, with local values sourced from an untracked `.env` and safe placeholders in `.env.example`; verify each credential accesses only its assigned database from a fresh named volume.
 
 ## 3. Platform Operations and Verification
 

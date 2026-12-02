@@ -1,0 +1,55 @@
+name: food-ordering-platform
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - platform
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?Set POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_ADMIN_DB:-platform}
+      ONLINE_ORDER_DB: ${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}
+      ONLINE_ORDER_USER: ${ONLINE_ORDER_USER:?Set ONLINE_ORDER_USER}
+      ONLINE_ORDER_PASSWORD: ${ONLINE_ORDER_PASSWORD:?Set ONLINE_ORDER_PASSWORD}
+      IN_STORE_ORDER_DB: ${IN_STORE_ORDER_DB:?Set IN_STORE_ORDER_DB}
+      IN_STORE_ORDER_USER: ${IN_STORE_ORDER_USER:?Set IN_STORE_ORDER_USER}
+      IN_STORE_ORDER_PASSWORD: ${IN_STORE_ORDER_PASSWORD:?Set IN_STORE_ORDER_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - platform
+
+networks:
+  platform:
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  postgres_data:
