@@ -11,6 +11,6 @@
 
 ## 3. Platform Integration Verification
 
-- [ ] 3.1 Build and start the platform stack, verify Prometheus retains samples across a container restart and RabbitMQ is scrapeable, and confirm all Spring-service jobs are configured; document that those targets become healthy only after their separate repo-local instrumentation changes.
+- [x] 3.1 Build and start the platform stack, verify Prometheus retains samples across a container restart and RabbitMQ is scrapeable, and confirm all Spring-service jobs are configured; document that those targets become healthy only after their separate repo-local instrumentation changes.
 
 > The Router and Order Service registry, endpoint, and business-metric code is intentionally outside this platform-repository change; implement it in separate repo-local changes, one service at a time.
