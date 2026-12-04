@@ -7,4 +7,4 @@
 
 ## 2. Full-Stack Verification
 
-- [ ] 2.1 Build and run the core and demo stacks from the five sibling repositories; verify all application readiness endpoints respond and generated `ONLINE` and `IN_STORE` orders persist only in their respective PostgreSQL databases.
+- [x] 2.1 Build and run the core and demo stacks from the five sibling repositories; verify all application readiness endpoints respond and generated `ONLINE` and `IN_STORE` orders persist only in their respective PostgreSQL databases.
