@@ -55,6 +55,17 @@ curl.exe --fail http://localhost:8082/actuator/health/readiness
 
 The Order Services' readiness checks include PostgreSQL. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy.
 
+### Prometheus and Grafana
+
+Prometheus starts with the normal Compose stack. Its UI is at <http://localhost:9090>; it scrapes RabbitMQ and the application targets over the private Compose network. Stop any host-launched `prometheus.exe` first to avoid a port conflict.
+
+To connect the existing Grafana Windows service:
+
+1. Open <http://localhost:3000>, add a **Prometheus** data source, and set its server URL to `http://127.0.0.1:9090`. Save and test the connection.
+2. In Grafana, open **Dashboards** and choose **Import**. Upload [food-ordering-overview.json](./grafana/dashboards/food-ordering-overview.json), select the Prometheus data source when prompted, and import the dashboard.
+
+The Router and Order Service targets will remain down until their separate repository changes expose Prometheus metrics. Their order-flow panels will populate after those metrics are implemented and orders are processed.
+
 Follow application logs:
 
 ```powershell

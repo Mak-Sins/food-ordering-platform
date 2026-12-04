@@ -41,7 +41,7 @@ Future repo-local changes will instrument the Router's delivery outcomes, retry 
 
 ### Keep Grafana host-managed
 
-Configure the existing Grafana service to use `http://localhost:9090` as its Prometheus data source. Store one dashboard JSON file in the platform repository and document importing it through Grafana's UI. Containerizing Grafana or adding host-specific automatic provisioning was rejected to avoid conflicting with the user's existing Windows service.
+Configure the existing Grafana service to use `http://127.0.0.1:9090` as its Prometheus data source. The explicit IPv4 address matches Compose's loopback binding and avoids host IPv6 resolution delays. Store one dashboard JSON file in the platform repository and document importing it through Grafana's UI. Containerizing Grafana or adding host-specific automatic provisioning was rejected to avoid conflicting with the user's existing Windows service.
 
 ### Keep this change platform-scoped
 

@@ -7,7 +7,7 @@
 
 ## 2. Grafana Dashboard and Run Guide
 
-- [ ] 2.1 Add an importable dashboard JSON for service availability, order throughput/outcomes, delivery latency, and RabbitMQ backlog, and document the host Grafana data source and import steps; verify the JSON parses and the documented Prometheus URL matches the Compose port.
+- [x] 2.1 Add an importable dashboard JSON for service availability, order throughput/outcomes, delivery latency, and RabbitMQ backlog, and document the host Grafana data source and import steps; verify the JSON parses and the documented Prometheus URL matches the Compose port.
 
 ## 3. Platform Integration Verification
 
