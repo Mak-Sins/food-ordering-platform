@@ -1,45 +1,102 @@
 # Food Ordering Platform
 
-This repository owns the shared order contract and local RabbitMQ/PostgreSQL infrastructure. It does not contain the runtime services.
+This repository owns the shared order contract and the local Docker Compose environment for RabbitMQ, PostgreSQL, and the four sibling runtime services.
 
-## Local setup
+## Run the local stack
 
-Requirements: Docker Desktop with Docker Compose and Node.js/npm for optional contract validation.
+Requirements: Docker Desktop with Docker Compose. Node.js/npm is needed only for optional contract-fixture validation. The platform and all four service repositories must be sibling folders:
 
-From the repository root, create a local environment file and replace the example passwords with local-only values:
-
-```powershell
-Copy-Item .env.example .env
+```text
+food-ordering-platform/
+router-service/
+online-order-service/
+in-store-order-service/
+order-generator/
 ```
 
-`.env` is ignored by Git. Do not commit credentials. `POSTGRES_HOST_PORT` defaults to `5433` so the local PostgreSQL port can be changed if that port is already in use.
-
-Start and check the infrastructure:
+From the platform repository root, create `.env` if needed and replace the example passwords with local-only values:
 
 ```powershell
-docker compose up -d --wait
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, the Router, and both Order Services; it does not generate orders:
+
+```powershell
+docker compose up --build -d --wait
 docker compose ps
 ```
 
-Both `rabbitmq` and `postgres` should report `healthy`. RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`.
-
-From the host, connect to RabbitMQ at `localhost:5672` and PostgreSQL at `localhost:<POSTGRES_HOST_PORT>`. Containers attached to this Compose network use `rabbitmq:5672` and `postgres:5432`. The Online Order Service uses `ONLINE_ORDER_DB` and `ONLINE_ORDER_USER`; the In-Store Order Service uses `IN_STORE_ORDER_DB` and `IN_STORE_ORDER_USER`. Their passwords are service-specific. The PostgreSQL administrator credentials and database are for local administration, not application connections.
-
-Useful operations:
+To also start the Order Generator, which continuously creates orders every five seconds by default, enable the `demo` profile:
 
 ```powershell
-docker compose logs -f rabbitmq postgres
-docker compose stop
+docker compose --profile demo up --build -d --wait
+docker compose --profile demo ps
+```
+
+Stop the generator without stopping the rest of the demo:
+
+```powershell
+docker compose --profile demo stop order-generator
+```
+
+### Check readiness and observe orders
+
+RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, and In-Store Order Service `8082`. The application ports are bound to localhost.
+
+Check application readiness from PowerShell with `curl.exe`:
+
+```powershell
+curl.exe --fail http://localhost:8080/actuator/health/readiness
+curl.exe --fail http://localhost:8081/actuator/health/readiness
+curl.exe --fail http://localhost:8082/actuator/health/readiness
+```
+
+The Order Services' readiness checks include PostgreSQL. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy.
+
+Follow application logs:
+
+```powershell
+docker compose logs -f router-service online-order-service in-store-order-service
+```
+
+When the demo profile is active, follow generator logs separately:
+
+```powershell
+docker compose --profile demo logs -f order-generator
+```
+
+“Order Submitted” means RabbitMQ confirmed and routed the message; it does not mean an Order Service processed it. Confirm persistence by querying each isolated database:
+
+```powershell
+docker compose exec postgres psql -U online_service -d online_orders -c "SELECT order_id, order_type, submitted_at FROM orders ORDER BY submitted_at DESC LIMIT 10;"
+docker compose exec postgres psql -U in_store_service -d in_store_orders -c "SELECT order_id, order_type, submitted_at FROM orders ORDER BY submitted_at DESC LIMIT 10;"
+```
+
+The Online Order Service uses `ONLINE_ORDER_DB`, `ONLINE_ORDER_USER`, and `ONLINE_ORDER_PASSWORD`; the In-Store Order Service uses the corresponding `IN_STORE_*` values. PostgreSQL administrator credentials are for local administration, not application connections.
+
+### Stop and reset
+
+Stop and remove the core stack while preserving the named data volumes:
+
+```powershell
 docker compose down
 ```
 
-`stop` and `down` preserve the named RabbitMQ and PostgreSQL data volumes. Inspect the active Compose project's volumes with:
+If the demo profile was used, include it when stopping/removing the stack:
+
+```powershell
+docker compose --profile demo down
+```
+
+Inspect the active Compose project's volumes with:
 
 ```powershell
 docker volume ls --filter label=com.docker.compose.project=food-ordering-platform
 ```
 
-To deliberately erase all local broker and database data, run `docker compose down --volumes`. This is destructive and must only be used when the local data is disposable; never use it against production data.
+To deliberately erase all local broker and database data, run `docker compose down --volumes` (or `docker compose --profile demo down --volumes` if the demo was used). This is destructive and must only be used when the local data is disposable; never use it against production data.
 
 ## Order contract
 
@@ -55,12 +112,12 @@ Run the command for each fixture: valid examples should pass, while examples und
 
 ## Dead-letter inspection and manual redrive
 
-The Router repository is the source of truth for the input exchange, routing key, retry topology, and dead-letter queue. Use the exact values from the Router's active configuration; this platform repository intentionally does not define or guess them. The Router topology and redrive policy have not yet been implemented, so do not redrive messages until those values and the retry-count policy are available.
+The Router repository is the source of truth for the input exchange, routing key, retry topology, and dead-letter queue. Use the values from the Router's active configuration; this platform repository intentionally does not define a competing topology.
 
 1. Open the RabbitMQ management UI and select the configured dead-letter queue under **Queues and Streams**.
 2. Inspect a message's original body and properties, especially `x-retry-count` and `x-failure-reason`. Use the queue's **Get messages** action with requeue enabled so inspection does not remove the message.
 3. Resolve the cause and verify the message is valid for the Router's supported schema version and order type.
-4. Once the Router defines its redrive policy, publish the original body to the configured input exchange using its configured routing key. Preserve `orderId`, message properties, and diagnostic headers as required by that policy. Do not reset or discard `x-retry-count` unless the Router explicitly specifies how a manual redrive starts a new retry budget.
+4. After resolving the cause, publish the original body to the configured input exchange using its configured routing key. Preserve `orderId`, message properties, and diagnostic headers as required by the Router's policy. Do not reset or discard `x-retry-count` unless the Router explicitly specifies how a manual redrive starts a new retry budget.
 5. Verify the publication reached the intended route before removing the original DLQ message. If routing or publication cannot be confirmed, leave the original in the DLQ for investigation.
 
 The original order ID should be retained during redrive so the Order Services' idempotency checks can protect against duplicate delivery.

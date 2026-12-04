@@ -46,6 +46,80 @@ services:
     networks:
       - platform
 
+  online-order-service:
+    image: online-order-service:local
+    build:
+      context: ../online-order-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}
+      SPRING_DATASOURCE_USERNAME: ${ONLINE_ORDER_USER:?Set ONLINE_ORDER_USER}
+      SPRING_DATASOURCE_PASSWORD: ${ONLINE_ORDER_PASSWORD:?Set ONLINE_ORDER_PASSWORD}
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - platform
+
+  in-store-order-service:
+    image: in-store-order-service:local
+    build:
+      context: ../in-store-order-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${IN_STORE_ORDER_DB:?Set IN_STORE_ORDER_DB}
+      SPRING_DATASOURCE_USERNAME: ${IN_STORE_ORDER_USER:?Set IN_STORE_ORDER_USER}
+      SPRING_DATASOURCE_PASSWORD: ${IN_STORE_ORDER_PASSWORD:?Set IN_STORE_ORDER_PASSWORD}
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - platform
+
+  router-service:
+    image: router-service:local
+    build:
+      context: ../router-service
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+      ONLINE_ORDER_SERVICE_URL: http://online-order-service:8080
+      IN_STORE_ORDER_SERVICE_URL: http://in-store-order-service:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      online-order-service:
+        condition: service_started
+      in-store-order-service:
+        condition: service_started
+    networks:
+      - platform
+
+  order-generator:
+    image: order-generator:local
+    build:
+      context: ../order-generator
+    profiles:
+      - demo
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      router-service:
+        condition: service_started
+    networks:
+      - platform
+
 networks:
   platform:
     driver: bridge
