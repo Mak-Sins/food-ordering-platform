@@ -10,7 +10,11 @@ scrape_configs:
           - localhost:9090
 
   - job_name: rabbitmq
-    metrics_path: /metrics
+    metrics_path: /metrics/detailed
+    params:
+      family:
+        - queue_coarse_metrics
+        - queue_metrics
     static_configs:
       - targets:
           - rabbitmq:15692
