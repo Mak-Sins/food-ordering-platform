@@ -1,0 +1,13 @@
+{
+  "eventVersion": 1,
+  "eventId": "cccccccc-cccc-4ccc-8ccc-ccccccccccce",
+  "eventType": "DeliveryRequested",
+  "orderId": "cccccccc-cccc-4ccc-8ccc-cccccccccccd",
+  "requestedAt": "2026-12-08T10:55:00Z",
+  "deliveryAddress": {
+    "city": "Beograd",
+    "streetName": "Teslina",
+    "houseNumber": 10,
+    "customerName": "Example"
+  }
+}

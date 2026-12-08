@@ -1,0 +1,12 @@
+{
+  "eventVersion": 1,
+  "eventId": "66666666-6666-4666-8666-666666666668",
+  "eventType": "DeliveryRequested",
+  "orderId": "66666666-6666-4666-8666-666666666667",
+  "requestedAt": "soon",
+  "deliveryAddress": {
+    "city": "Beograd",
+    "streetName": "Maksimova",
+    "houseNumber": 25
+  }
+}

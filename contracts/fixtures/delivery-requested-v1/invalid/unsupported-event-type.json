@@ -1,0 +1,12 @@
+{
+  "eventVersion": 1,
+  "eventId": "33333333-3333-4333-8333-333333333335",
+  "eventType": "DeliveryRequestedV2",
+  "orderId": "33333333-3333-4333-8333-333333333334",
+  "requestedAt": "2026-12-08T10:10:00Z",
+  "deliveryAddress": {
+    "city": "Niš",
+    "streetName": "Mikrijeva",
+    "houseNumber": 12
+  }
+}

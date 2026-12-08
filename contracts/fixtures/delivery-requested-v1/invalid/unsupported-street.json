@@ -1,0 +1,12 @@
+{
+  "eventVersion": 1,
+  "eventId": "99999999-9999-4999-8999-999999999991",
+  "eventType": "DeliveryRequested",
+  "orderId": "99999999-9999-4999-8999-999999999990",
+  "requestedAt": "2026-12-08T10:40:00Z",
+  "deliveryAddress": {
+    "city": "Novi Sad",
+    "streetName": "Main Street",
+    "houseNumber": 12
+  }
+}

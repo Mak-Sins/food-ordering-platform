@@ -9,3 +9,8 @@
 ## 2. Contract Documentation
 
 - [x] 2.1 Update the platform README to document the V1 and V2 schemas, fulfillment rules, and version-specific validation commands; verify both documented commands run successfully from the repository root.
+
+## 3. DeliveryRequested Event Contract
+
+- [x] 3.1 Add `contracts/delivery-requested-v1.schema.json` and valid/invalid event fixtures for event metadata, bounded delivery addresses, missing fields, and unexpected properties; verify each fixture has its expected result against the event schema.
+- [x] 3.2 Document the separate event contract and validation command in the platform README; verify the README validation script passes for V1 orders, V2 orders, and DeliveryRequested events.

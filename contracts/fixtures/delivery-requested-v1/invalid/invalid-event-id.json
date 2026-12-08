@@ -1,0 +1,12 @@
+{
+  "eventVersion": 1,
+  "eventId": "not-a-uuid",
+  "eventType": "DeliveryRequested",
+  "orderId": "44444444-4444-4444-8444-444444444445",
+  "requestedAt": "2026-12-08T10:15:00Z",
+  "deliveryAddress": {
+    "city": "Kragujevac",
+    "streetName": "Babina",
+    "houseNumber": 20
+  }
+}

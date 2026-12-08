@@ -1,0 +1,11 @@
+{
+  "eventVersion": 1,
+  "eventType": "DeliveryRequested",
+  "orderId": "77777777-7777-4777-8777-777777777779",
+  "requestedAt": "2026-12-08T10:30:00Z",
+  "deliveryAddress": {
+    "city": "Beograd",
+    "streetName": "Nigrutinova",
+    "houseNumber": 8
+  }
+}

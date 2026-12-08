@@ -1,0 +1,12 @@
+{
+  "eventVersion": 2,
+  "eventId": "22222222-2222-4222-8222-222222222224",
+  "eventType": "DeliveryRequested",
+  "orderId": "22222222-2222-4222-8222-222222222223",
+  "requestedAt": "2026-12-08T10:05:00Z",
+  "deliveryAddress": {
+    "city": "Novi Sad",
+    "streetName": "Kevina Pantera",
+    "houseNumber": 50
+  }
+}

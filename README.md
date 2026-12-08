@@ -124,9 +124,14 @@ V2 fixtures are under `contracts/fixtures/v2/valid/` and
 `contracts/fixtures/v2/invalid/`. Existing V1 fixtures remain under
 `contracts/fixtures/valid/` and `contracts/fixtures/invalid/`. The schemas
 validate order messages; they do not alter PostgreSQL tables. Keep producers
-and consumers on V1 until their coordinated V2 support is deployed. The
-`DeliveryRequested` event is a separate contract and is not defined by either
-order schema.
+and consumers on V1 until their coordinated V2 support is deployed.
+
+`DeliveryRequested` is a separate version-1 RabbitMQ event, not an order
+payload. Its canonical schema is `contracts/delivery-requested-v1.schema.json`;
+it contains event metadata and a delivery address, but not order items or
+other order fields. Its valid and invalid fixtures are under
+`contracts/fixtures/delivery-requested-v1/`. This contract does not implement
+the Order Service outbox publishers or Delivery Service consumer.
 
 From the repository root in PowerShell, run the following to validate every
 fixture against its matching schema. The command succeeds only if valid
@@ -157,6 +162,7 @@ function Test-OrderContractFixtures {
 
 Test-OrderContractFixtures -Schema 'contracts/order-v1.schema.json' -ValidFixtures 'contracts/fixtures/valid' -InvalidFixtures 'contracts/fixtures/invalid'
 Test-OrderContractFixtures -Schema 'contracts/order-v2.schema.json' -ValidFixtures 'contracts/fixtures/v2/valid' -InvalidFixtures 'contracts/fixtures/v2/invalid'
+Test-OrderContractFixtures -Schema 'contracts/delivery-requested-v1.schema.json' -ValidFixtures 'contracts/fixtures/delivery-requested-v1/valid' -InvalidFixtures 'contracts/fixtures/delivery-requested-v1/invalid'
 ```
 
 ## Dead-letter inspection and manual redrive

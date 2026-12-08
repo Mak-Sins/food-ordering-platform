@@ -2,11 +2,10 @@
 
 ## Context
 
-The platform currently publishes one Draft-07 schema at
-`contracts/order-v1.schema.json`. It requires `schemaVersion: 1`,
-`orderId`, `orderType`, `submittedAt`, and `items`. The current valid and
-invalid fixtures exercise only version 1. See `proposal.md` for motivation
-and `specs/shared-order-contract/spec.md` for the contract requirements.
+The platform publishes separate Draft-07 order schemas for V1 and V2. This
+change also defines the minimal event contract consumed by the Delivery
+Service. See `proposal.md` for motivation and
+`specs/shared-order-contract/spec.md` for the contract requirements.
 
 ## Goals / Non-Goals
 
@@ -16,12 +15,15 @@ and `specs/shared-order-contract/spec.md` for the contract requirements.
   V1 orders.
 - Define the order/fulfillment relationship and structured delivery-address
   constraints in a machine-readable schema.
-- Provide fixtures that make V1 compatibility and V2 edge cases testable.
+- Define the minimal DeliveryRequested event independently of the order
+  payload.
+- Provide fixtures that make V1, V2, and event compatibility testable.
 
 **Non-Goals:**
 
 - Updating producers or consumers to emit or accept V2 in this change.
-- Defining the separate `DeliveryRequested` event schema or its outbox.
+- Implementing Order Service outbox publishers or Delivery event consumers.
+- Defining RabbitMQ exchange, queue, routing-key, or dead-letter topology.
 - Defining pickup lifecycle updates such as `isPickedUp` and `pickedUpAt`.
 - Deleting the V1 schema or its fixtures.
 
@@ -62,6 +64,23 @@ service-owned lifecycle state. Keep the existing schema's treatment of
 unspecified additional properties rather than introducing a stricter
 global rejection policy in this version change.
 
+### Define the DeliveryRequested event separately
+
+Add `contracts/delivery-requested-v1.schema.json` as a Draft-07 schema for a
+minimal event envelope with exactly `eventVersion`, `eventId`, `eventType`,
+`orderId`, `requestedAt`, and `deliveryAddress`. Require `eventVersion` to be
+1 and `eventType` to be `DeliveryRequested`; use UUID validation for both IDs,
+the existing date-time format support for `requestedAt`, and the same bounded
+address values as the V2 order schema. Reject additional event properties so
+items and unrelated order data are not copied into the delivery message.
+
+Store valid and invalid event fixtures under
+`contracts/fixtures/delivery-requested-v1/`. Include cases for valid delivery
+addresses and invalid event metadata, address values, missing fields, and
+unexpected envelope fields. This schema describes the message only: order
+outbox publication, Delivery consumption, and RabbitMQ topology are separate
+implementation work.
+
 ### Preserve fixtures and document version-specific validation
 
 Keep the current V1 fixture set in place. Add separate V2 fixtures for online
@@ -71,8 +90,9 @@ non-integer house number, and unsupported schema version. Use clear V2 names
 so fixture validators select the matching schema.
 
 Update the platform README to describe both schema files and provide a
-version-specific validation command. Validate all V1 and V2 fixtures against
-their matching schemas with the existing Ajv CLI and date-time format
+version-specific validation command. Document the DeliveryRequested event
+schema and its separate fixtures. Validate all V1, V2, and event fixtures
+against their matching schemas with the existing Ajv CLI and date-time format
 support.
 
 ### Roll out V2 only after consumers support it
@@ -97,14 +117,16 @@ schema and fixtures become the compatibility source for those later changes.
 
 ## Migration Plan
 
-1. Add the V2 schema and versioned fixtures while leaving V1 files unchanged.
-2. Update the platform README with separate validation commands for both
-   versions.
-3. Validate all fixtures against their corresponding schema and run strict
+1. Add the V2 order schema and DeliveryRequested event schema with separate
+   versioned fixtures while leaving V1 order files unchanged.
+2. Update the platform README with version-specific validation instructions
+   for both order versions and the event.
+3. Validate all fixtures against their corresponding schemas and run strict
    OpenSpec validation.
-4. In a later coordinated change, update producer and consumer services to
-   accept V2, then enable V2 generation only after all required services are
-   ready.
+4. In later coordinated changes, update producer and consumer services to
+   accept V2 and publish/consume DeliveryRequested events; enable each flow
+   only after its required services are ready.
 
-Rollback for this change is removing the new V2 schema, its V2 fixtures, and
-the V2 README instructions; existing V1 behavior and files remain intact.
+Rollback for this change is removing the V2 and event schemas, their fixtures,
+and their README instructions; existing V1 order behavior and files remain
+intact.
