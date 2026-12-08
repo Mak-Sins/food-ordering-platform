@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "orderId": "55555555-5555-4555-8555-555555555556",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-08T10:20:00Z",
+  "items": [
+    {
+      "productId": "salad",
+      "quantity": 1
+    }
+  ],
+  "fulfillmentType": "DELIVERY"
+}

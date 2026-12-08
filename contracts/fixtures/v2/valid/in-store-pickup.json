@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "orderId": "33333333-3333-4333-8333-333333333334",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-08T10:10:00Z",
+  "items": [
+    {
+      "productId": "pasta",
+      "quantity": 1
+    }
+  ],
+  "fulfillmentType": "PICKUP"
+}

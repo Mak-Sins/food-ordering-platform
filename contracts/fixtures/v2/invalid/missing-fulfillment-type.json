@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "orderId": "cccccccc-cccc-4ccc-8ccc-cccccccccccd",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-08T10:55:00Z",
+  "items": [
+    {
+      "productId": "burger",
+      "quantity": 1
+    }
+  ]
+}

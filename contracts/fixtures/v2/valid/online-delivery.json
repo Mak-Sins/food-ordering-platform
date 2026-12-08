@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "orderId": "11111111-1111-4111-8111-111111111112",
+  "orderType": "ONLINE",
+  "submittedAt": "2026-12-08T10:00:00Z",
+  "items": [
+    {
+      "productId": "burger",
+      "quantity": 2
+    }
+  ],
+  "fulfillmentType": "DELIVERY",
+  "deliveryAddress": {
+    "city": "Beograd",
+    "streetName": "Teslina",
+    "houseNumber": 10
+  }
+}

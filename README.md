@@ -111,15 +111,53 @@ To deliberately erase all local broker and database data, run `docker compose do
 
 ## Order contract
 
-The canonical schema is `contracts/order-v1.schema.json`. Valid and invalid compatibility examples are in `contracts/fixtures/`. Service repositories should validate their message handling against these fixtures rather than maintain divergent copies of the contract.
+The platform publishes two separate order-message schemas:
 
-For example, validate a fixture with Ajv CLI and its date-time format support:
+- `contracts/order-v1.schema.json` preserves the original V1 order shape.
+- `contracts/order-v2.schema.json` retains the V1 base fields and adds required
+  `fulfillmentType` (`DELIVERY` or `PICKUP`) and an optional structured
+  `deliveryAddress`. Online orders must be deliveries. Delivery orders require
+  an address with a supported city, street name, and integer house number from
+  1 through 50. In-store pickup orders may omit the address.
+
+V2 fixtures are under `contracts/fixtures/v2/valid/` and
+`contracts/fixtures/v2/invalid/`. Existing V1 fixtures remain under
+`contracts/fixtures/valid/` and `contracts/fixtures/invalid/`. The schemas
+validate order messages; they do not alter PostgreSQL tables. Keep producers
+and consumers on V1 until their coordinated V2 support is deployed. The
+`DeliveryRequested` event is a separate contract and is not defined by either
+order schema.
+
+From the repository root in PowerShell, run the following to validate every
+fixture against its matching schema. The command succeeds only if valid
+fixtures pass and invalid fixtures fail:
 
 ```powershell
-npm.cmd exec --yes --package=ajv-cli@5 --package=ajv-formats -- ajv validate -s contracts/order-v1.schema.json -d contracts/fixtures/valid/online-order.json -c ajv-formats
-```
+function Test-OrderContractFixtures {
+    param(
+        [string]$Schema,
+        [string]$ValidFixtures,
+        [string]$InvalidFixtures
+    )
 
-Run the command for each fixture: valid examples should pass, while examples under `contracts/fixtures/invalid/` should fail validation.
+    foreach ($fixture in Get-ChildItem -Path $ValidFixtures -Filter '*.json' -File) {
+        & npm.cmd exec --yes --package=ajv-cli@5 --package=ajv-formats -- ajv validate -s $Schema -d $fixture.FullName -c ajv-formats
+        if ($LASTEXITCODE -ne 0) {
+            throw "Expected valid fixture to pass: $($fixture.FullName)"
+        }
+    }
+
+    foreach ($fixture in Get-ChildItem -Path $InvalidFixtures -Filter '*.json' -File) {
+        & npm.cmd exec --yes --package=ajv-cli@5 --package=ajv-formats -- ajv validate -s $Schema -d $fixture.FullName -c ajv-formats
+        if ($LASTEXITCODE -eq 0) {
+            throw "Expected invalid fixture to fail: $($fixture.FullName)"
+        }
+    }
+}
+
+Test-OrderContractFixtures -Schema 'contracts/order-v1.schema.json' -ValidFixtures 'contracts/fixtures/valid' -InvalidFixtures 'contracts/fixtures/invalid'
+Test-OrderContractFixtures -Schema 'contracts/order-v2.schema.json' -ValidFixtures 'contracts/fixtures/v2/valid' -InvalidFixtures 'contracts/fixtures/v2/invalid'
+```
 
 ## Dead-letter inspection and manual redrive
 

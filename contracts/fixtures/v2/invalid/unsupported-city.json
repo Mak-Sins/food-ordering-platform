@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "orderId": "66666666-6666-4666-8666-666666666667",
+  "orderType": "ONLINE",
+  "submittedAt": "2026-12-08T10:25:00Z",
+  "items": [
+    {
+      "productId": "burger",
+      "quantity": 1
+    }
+  ],
+  "fulfillmentType": "DELIVERY",
+  "deliveryAddress": {
+    "city": "Zemun",
+    "streetName": "Teslina",
+    "houseNumber": 12
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "orderId": "44444444-4444-4444-8444-444444444445",
+  "orderType": "ONLINE",
+  "submittedAt": "2026-12-08T10:15:00Z",
+  "items": [
+    {
+      "productId": "soup",
+      "quantity": 1
+    }
+  ],
+  "fulfillmentType": "PICKUP"
+}

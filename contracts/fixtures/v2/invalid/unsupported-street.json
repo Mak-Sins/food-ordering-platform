@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "orderId": "77777777-7777-4777-8777-777777777778",
+  "orderType": "IN_STORE",
+  "submittedAt": "2026-12-08T10:30:00Z",
+  "items": [
+    {
+      "productId": "coffee",
+      "quantity": 1
+    }
+  ],
+  "fulfillmentType": "DELIVERY",
+  "deliveryAddress": {
+    "city": "Niš",
+    "streetName": "Main Street",
+    "houseNumber": 12
+  }
+}
