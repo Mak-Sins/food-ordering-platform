@@ -152,6 +152,50 @@ docker compose exec postgres psql -U in_store_service -d in_store_orders -c "SEL
 
 The Online Order Service uses `ONLINE_ORDER_DB`, `ONLINE_ORDER_USER`, and `ONLINE_ORDER_PASSWORD`; the In-Store Order Service uses the corresponding `IN_STORE_*` values. PostgreSQL administrator credentials are for local administration, not application connections.
 
+### Verify a complete delivery order
+
+Submit a V2 online delivery order to the Online Order Service with a valid
+supported address:
+
+```powershell
+$body = @{
+  schemaVersion = 2
+  orderId = "22222222-2222-4222-8222-222222222221"
+  orderType = "ONLINE"
+  submittedAt = "2026-12-09T14:50:00Z"
+  items = @(@{ productId = "burger-1"; quantity = 1 })
+  fulfillmentType = "DELIVERY"
+  deliveryAddress = @{
+    city = "Beograd"
+    streetName = "Teslina"
+    houseNumber = 10
+  }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Method Post `
+  -Uri "http://localhost:8081/api/v1/orders" `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+The Online Order Service transaction inserts the order and a
+`delivery_outbox` row. Its publisher then sends the canonical
+`DeliveryRequested` event to RabbitMQ. Verify the outbox row and Delivery
+workflow:
+
+```powershell
+docker compose exec postgres psql -U online_service -d online_orders `
+  -c "SELECT event_id, order_id, status, attempts FROM delivery_outbox;"
+
+curl.exe --fail http://localhost:8083/internal/v1/courier/snapshot
+curl.exe --fail http://localhost:8083/actuator/prometheus
+curl.exe --fail http://localhost:8090/metrics
+```
+
+After the assignment timer completes, the Delivery metrics should include
+accepted event intake and one completed delivery or dispatched assignment.
+Courier should report its readiness and bounded transition/retry metrics.
+
 ### Stop and reset
 
 Stop and remove the core stack while preserving the named data volumes:

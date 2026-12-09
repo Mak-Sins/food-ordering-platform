@@ -18,7 +18,7 @@
 
 ## 4. Integrated delivery verification
 
-- [ ] 4.1 After both Order Services publish `DeliveryRequested` events through transactional outboxes and the Courier Simulator is available, run a delivery order through the local stack; verify Delivery persists it, the simulator completes the assignment, and the resulting service metrics are queryable without exposing identifiers.
+- [x] 4.1 After both Order Services publish `DeliveryRequested` events through transactional outboxes and the Courier Simulator is available, run a delivery order through the local stack; verify Delivery persists it, the simulator completes the assignment, and the resulting service metrics are queryable without exposing identifiers.
 
 ## Workflow follow-up
 

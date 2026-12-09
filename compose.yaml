@@ -104,10 +104,16 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}
       SPRING_DATASOURCE_USERNAME: ${ONLINE_ORDER_USER:?Set ONLINE_ORDER_USER}
       SPRING_DATASOURCE_PASSWORD: ${ONLINE_ORDER_PASSWORD:?Set ONLINE_ORDER_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
       - platform
@@ -120,10 +126,16 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${IN_STORE_ORDER_DB:?Set IN_STORE_ORDER_DB}
       SPRING_DATASOURCE_USERNAME: ${IN_STORE_ORDER_USER:?Set IN_STORE_ORDER_USER}
       SPRING_DATASOURCE_PASSWORD: ${IN_STORE_ORDER_PASSWORD:?Set IN_STORE_ORDER_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
     ports:
       - "127.0.0.1:8082:8080"
     depends_on:
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
       - platform
