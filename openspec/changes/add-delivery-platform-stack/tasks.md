@@ -2,8 +2,8 @@
 
 ## 1. MongoDB replica set
 
-- [ ] 1.1 Add a private MongoDB service with a persistent named volume and an idempotent initializer for the single-node `rs0` replica set; verify Compose starts it and `rs.status()` reports a primary reachable as `mongodb:27017`.
-- [ ] 1.2 Document MongoDB startup, readiness, persistence, and safe local volume cleanup in the platform README; verify the commands match the Compose configuration and normal shutdown preserves the volume.
+- [x] 1.1 Add a private MongoDB service with a persistent named volume and an idempotent initializer for the single-node `rs0` replica set; verify Compose starts it and `rs.status()` reports a primary reachable as `mongodb:27017`.
+- [x] 1.2 Document MongoDB startup, readiness, persistence, and safe local volume cleanup in the platform README; verify the commands match the Compose configuration and normal shutdown preserves the volume.
 
 ## 2. Delivery and Courier Simulator services
 

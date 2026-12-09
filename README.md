@@ -1,6 +1,6 @@
 # Food Ordering Platform
 
-This repository owns the shared order contract and the local Docker Compose environment for RabbitMQ, PostgreSQL, and the four sibling runtime services.
+This repository owns the shared order contract and the local Docker Compose environment for RabbitMQ, PostgreSQL, MongoDB, and the sibling runtime services.
 
 ## Run the local stack
 
@@ -21,7 +21,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, the Router, and both Order Services; it does not generate orders:
+`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, MongoDB, the Router, and both Order Services; it does not generate orders:
 
 ```powershell
 docker compose up --build -d --wait
@@ -44,6 +44,18 @@ docker compose --profile demo stop order-generator
 ### Check readiness and observe orders
 
 RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, and In-Store Order Service `8082`. The application ports are bound to localhost.
+
+### MongoDB replica set
+
+MongoDB is available only on the private Compose network at `mongodb:27017`; it is not published to the host. The `mongodb-init` one-shot service initializes the persistent `rs0` replica set and waits for its primary to become ready. Start and inspect MongoDB independently with:
+
+```powershell
+docker compose up -d mongodb mongodb-init
+docker compose ps -a mongodb mongodb-init
+docker compose exec -T mongodb mongosh --quiet --eval "if (rs.status().myState !== 1) quit(1)"
+```
+
+The final command exits successfully only when the replica-set member is primary. Normal `docker compose down` preserves the `mongodb_data` volume along with the other named volumes.
 
 Check application readiness from PowerShell with `curl.exe`:
 
@@ -107,7 +119,7 @@ Inspect the active Compose project's volumes with:
 docker volume ls --filter label=com.docker.compose.project=food-ordering-platform
 ```
 
-To deliberately erase all local broker and database data, run `docker compose down --volumes` (or `docker compose --profile demo down --volumes` if the demo was used). This is destructive and must only be used when the local data is disposable; never use it against production data.
+To deliberately erase all local broker and database data, including MongoDB, run `docker compose down --volumes` (or `docker compose --profile demo down --volumes` if the demo was used). This is destructive and must only be used when the local data is disposable; never use it against production data.
 
 ## Order contract
 

@@ -22,6 +22,37 @@ services:
     networks:
       - platform
 
+  mongodb:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - platform
+
+  mongodb-init:
+    image: mongo:8.0
+    entrypoint: ["mongosh"]
+    command:
+      - mongodb://mongodb:27017/admin
+      - --quiet
+      - --file
+      - /scripts/init-replica-set.js
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    volumes:
+      - ./database/mongo/init-replica-set.js:/scripts/init-replica-set.js:ro
+    networks:
+      - platform
+
   prometheus:
     image: prom/prometheus:v3.5.0
     command:
@@ -145,5 +176,6 @@ networks:
 
 volumes:
   rabbitmq_data:
+  mongodb_data:
   postgres_data:
   prometheus_data:
