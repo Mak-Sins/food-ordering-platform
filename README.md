@@ -12,6 +12,8 @@ router-service/
 online-order-service/
 in-store-order-service/
 order-generator/
+delivery-service/
+courier-simulation/
 ```
 
 From the platform repository root, create `.env` if needed and replace the example passwords with local-only values:
@@ -21,7 +23,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, MongoDB, the Router, and both Order Services; it does not generate orders:
+`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, MongoDB, the Router, both Order Services, Delivery, and the Courier Simulator; it does not generate orders:
 
 ```powershell
 docker compose up --build -d --wait
@@ -43,7 +45,7 @@ docker compose --profile demo stop order-generator
 
 ### Check readiness and observe orders
 
-RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, and In-Store Order Service `8082`. The application ports are bound to localhost.
+RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, In-Store Order Service `8082`, Delivery `8083`, and Courier Simulator `8090`. The application ports are bound to localhost.
 
 ### MongoDB replica set
 
@@ -63,9 +65,37 @@ Check application readiness from PowerShell with `curl.exe`:
 curl.exe --fail http://localhost:8080/actuator/health/readiness
 curl.exe --fail http://localhost:8081/actuator/health/readiness
 curl.exe --fail http://localhost:8082/actuator/health/readiness
+curl.exe --fail http://localhost:8083/actuator/health/readiness
+curl.exe --fail http://localhost:8090/health/ready
 ```
 
-The Order Services' readiness checks include PostgreSQL. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy.
+The Order Services' readiness checks include PostgreSQL. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy. Delivery readiness includes MongoDB and RabbitMQ. The Courier Simulator remains not ready until it obtains and reconciles a valid snapshot from Delivery.
+
+### Delivery and Courier Simulator
+
+Delivery and the Courier Simulator are sibling repositories and must be checked out beside this platform repository:
+
+```text
+delivery-service/
+courier-simulation/
+```
+
+Delivery uses the private `mongodb:27017` replica-set URI, the existing RabbitMQ credentials from `.env`, and `http://courier-simulator:8090` for simulator dispatch. Courier Simulator uses `http://delivery-service:8080` for snapshot, transition, deadline, and completion HTTP calls. It does not receive MongoDB configuration.
+
+The Courier health endpoints are:
+
+- liveness: `http://localhost:8090/health/live`
+- readiness: `http://localhost:8090/health/ready`
+- Prometheus metrics: `http://localhost:8090/metrics`
+
+Delivery metrics are at `http://localhost:8083/actuator/prometheus`. Delivery and Courier implementation prerequisites are:
+
+- the Delivery service repository must include its Java 21 Dockerfile;
+- the Courier Simulator repository must include its Go Dockerfile;
+- the `mongodb-init` service must initialize `rs0` before Delivery starts;
+- Delivery must become healthy before Courier starts.
+
+Courier is reconciled from Delivery only after it has obtained a valid snapshot. A `503` from `/health/ready` means reconciliation is incomplete or Delivery is unavailable; do not add local substitute state.
 
 ### Prometheus and Grafana
 
@@ -82,6 +112,7 @@ Follow application logs:
 
 ```powershell
 docker compose logs -f router-service online-order-service in-store-order-service
+docker compose logs -f delivery-service courier-simulator
 ```
 
 When the demo profile is active, follow generator logs separately:

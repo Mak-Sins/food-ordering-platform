@@ -7,9 +7,9 @@
 
 ## 2. Delivery and Courier Simulator services
 
-- [ ] 2.1 After the Courier Simulator repository provides its implemented service and Dockerfile, verify its documented listener, readiness, metrics endpoint, and Delivery HTTP contract; record and use those exact settings rather than guessed ports or paths.
-- [ ] 2.2 Add Delivery and the Courier Simulator to the existing Compose network; configure Delivery with the replica-set URI and RabbitMQ credentials, gate it on MongoDB initialization and broker health, and start the simulator after Delivery readiness; verify `docker compose config` and that both containers become healthy.
-- [ ] 2.3 Document Delivery and simulator prerequisites, configuration, startup, readiness checks, and the simulator implementation dependency; verify the README instructions work with all required sibling repositories present.
+- [x] 2.1 After the Courier Simulator repository provides its implemented service and Dockerfile, verify its documented listener, readiness, metrics endpoint, and Delivery HTTP contract; record and use those exact settings rather than guessed ports or paths.
+- [x] 2.2 Add Delivery and the Courier Simulator to the existing Compose network; configure Delivery with the replica-set URI and RabbitMQ credentials, gate it on MongoDB initialization and broker health, and start the simulator after Delivery readiness; verify `docker compose config` and that both containers become healthy.
+- [x] 2.3 Document Delivery and simulator prerequisites, configuration, startup, readiness checks, and the simulator implementation dependency; verify the README instructions work with all required sibling repositories present.
 
 ## 3. Metrics and dashboard
 

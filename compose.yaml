@@ -151,6 +151,56 @@ services:
     networks:
       - platform
 
+  delivery-service:
+    image: delivery-service:local
+    build:
+      context: ../delivery-service
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/delivery?replicaSet=rs0
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+      SIMULATOR_BASE_URL: http://courier-simulator:8090
+    ports:
+      - "127.0.0.1:8083:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      mongodb-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - platform
+
+  courier-simulator:
+    image: courier-simulator:local
+    build:
+      context: ../courier-simulation
+    environment:
+      COURIER_LISTEN_ADDRESS: ":8090"
+      DELIVERY_BASE_URL: http://delivery-service:8080
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "2", "-O", "-", "http://127.0.0.1:8090/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    depends_on:
+      delivery-service:
+        condition: service_healthy
+    networks:
+      - platform
+
   order-generator:
     image: order-generator:local
     build:
