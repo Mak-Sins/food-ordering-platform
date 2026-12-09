@@ -108,6 +108,28 @@ To connect the existing Grafana Windows service:
 
 The Router and both Order Service repositories expose Prometheus metrics through `/actuator/prometheus`. Their targets should be `UP` when running images built from those instrumented service sources. Order-flow panels show data after orders have been processed; the normal Compose stack does not generate orders, so start the `demo` profile when you want continuous sample traffic.
 
+Delivery is scraped at `delivery-service:8080/actuator/prometheus`, and the
+Courier Simulator is scraped at `courier-simulator:8090/metrics`. In
+Prometheus, open **Status > Targets** and verify the `delivery-service` and
+`courier-simulator` jobs are `UP`. You can also query the metrics directly:
+
+```powershell
+curl.exe --fail http://localhost:8083/actuator/prometheus
+curl.exe --fail http://localhost:8090/metrics
+```
+
+The dashboard includes:
+
+- Delivery and Courier service availability;
+- Delivery event-intake and simulator-dispatch outcomes;
+- delivery, driver, and assignment-work state gauges;
+- Courier readiness, active workers, assignment timers, driver timers,
+  transitions, and retry rates;
+- existing RabbitMQ, order-flow, persistence, and latency measurements.
+
+Delivery and Courier dashboard labels are bounded; they do not contain order,
+driver, assignment, or event IDs.
+
 Follow application logs:
 
 ```powershell

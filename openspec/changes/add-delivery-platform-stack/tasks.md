@@ -13,8 +13,8 @@
 
 ## 3. Metrics and dashboard
 
-- [ ] 3.1 Add Delivery and Courier Simulator scrape jobs to Prometheus and extend the Grafana dashboard with service availability and Delivery workflow panels; verify both targets are scrapeable and dashboard queries use only bounded, non-identifying labels.
-- [ ] 3.2 Update the README with the new scrape targets and dashboard measurements; verify the documented Grafana connection and Prometheus target checks match the configuration.
+- [x] 3.1 Add Delivery and Courier Simulator scrape jobs to Prometheus and extend the Grafana dashboard with service availability and Delivery workflow panels; verify both targets are scrapeable and dashboard queries use only bounded, non-identifying labels.
+- [x] 3.2 Update the README with the new scrape targets and dashboard measurements; verify the documented Grafana connection and Prometheus target checks match the configuration.
 
 ## 4. Integrated delivery verification
 

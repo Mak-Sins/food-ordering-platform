@@ -36,3 +36,15 @@ scrape_configs:
     static_configs:
       - targets:
           - in-store-order-service:8080
+
+  - job_name: delivery-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - delivery-service:8080
+
+  - job_name: courier-simulator
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - courier-simulator:8090
