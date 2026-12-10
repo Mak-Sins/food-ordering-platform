@@ -35,6 +35,8 @@ services:
       - mongodb_data:/data/db
     networks:
       - platform
+    ports:
+      - "127.0.0.1:27018:27017"
 
   mongodb-init:
     image: mongo:8.0
