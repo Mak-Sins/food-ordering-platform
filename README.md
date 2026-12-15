@@ -30,6 +30,15 @@ docker compose up --build -d --wait
 docker compose ps
 ```
 
+For an existing `postgres_data` volume, PostgreSQL's initialization scripts do not run automatically. Add the Delivery database variables from `.env.example` to `.env` and set a local-only password, then provision the databases without replacing existing data:
+
+```powershell
+docker compose up -d postgres
+docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-create-order-databases.sh
+```
+
+The provisioning script is safe to rerun; it creates missing roles and databases and leaves existing databases intact.
+
 To also start the Order Generator, which continuously creates orders every five seconds by default, enable the `demo` profile:
 
 ```powershell

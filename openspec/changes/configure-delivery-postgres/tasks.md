@@ -2,8 +2,8 @@
 
 ## 1. Provision Delivery's PostgreSQL Database
 
-- [ ] 1.1 Add dedicated Delivery database/user/password variables to `.env.example` and first-initialization provisioning; verify a fresh PostgreSQL volume creates the isolated database and role.
-- [ ] 1.2 Add a repeatable, idempotent provisioning path for existing PostgreSQL volumes; verify rerunning it preserves existing service data and does not expose credentials in committed files.
+- [x] 1.1 Add dedicated Delivery database/user/password variables to `.env.example` and first-initialization provisioning; verify a fresh PostgreSQL volume creates the isolated database and role.
+- [x] 1.2 Add a repeatable, idempotent provisioning path for existing PostgreSQL volumes; verify rerunning it preserves existing service data and does not expose credentials in committed files.
 
 ## 2. Configure Compose Cutover Services
 
