@@ -24,6 +24,8 @@ services:
 
   mongodb:
     image: mongo:8.0
+    profiles:
+      - migration
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
@@ -40,6 +42,8 @@ services:
 
   mongodb-init:
     image: mongo:8.0
+    profiles:
+      - migration
     entrypoint: ["mongosh"]
     command:
       - mongodb://mongodb:27017/admin
@@ -173,7 +177,9 @@ services:
     build:
       context: ../delivery-service
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/delivery?replicaSet=rs0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DELIVERY_DB:?Set DELIVERY_DB}
+      SPRING_DATASOURCE_USERNAME: ${DELIVERY_USER:?Set DELIVERY_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DELIVERY_PASSWORD:?Set DELIVERY_PASSWORD}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER}
@@ -188,12 +194,35 @@ services:
       retries: 3
       start_period: 60s
     depends_on:
-      mongodb:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - platform
+
+  delivery-migration:
+    image: delivery-service:local
+    build:
+      context: ../delivery-service
+    profiles:
+      - migration
+    command:
+      - --spring.profiles.active=migration
+      - --delivery.migration.execute=true
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/delivery?replicaSet=rs0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DELIVERY_DB:?Set DELIVERY_DB}
+      SPRING_DATASOURCE_USERNAME: ${DELIVERY_USER:?Set DELIVERY_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DELIVERY_PASSWORD:?Set DELIVERY_PASSWORD}
+    depends_on:
+      postgres:
         condition: service_healthy
       mongodb-init:
         condition: service_completed_successfully
-      rabbitmq:
-        condition: service_healthy
+    restart: "no"
+    healthcheck:
+      disable: true
     networks:
       - platform
 

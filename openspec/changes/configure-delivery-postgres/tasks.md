@@ -7,8 +7,8 @@
 
 ## 2. Configure Compose Cutover Services
 
-- [ ] 2.1 Configure Delivery with its PostgreSQL JDBC URL and dedicated credentials, and wait for PostgreSQL health; verify the default `docker compose config` has no Delivery dependency on MongoDB.
-- [ ] 2.2 Put MongoDB and replica-set initialization in the migration-only profile, preserve the existing Mongo volume name, and add a one-shot Delivery migration service; verify the migration profile resolves both database connections and does not start Delivery or Courier as long-running services.
+- [x] 2.1 Configure Delivery with its PostgreSQL JDBC URL and dedicated credentials, and wait for PostgreSQL health; verify the default `docker compose config` has no Delivery dependency on MongoDB.
+- [x] 2.2 Put MongoDB and replica-set initialization in the migration-only profile, preserve the existing Mongo volume name, and add a one-shot Delivery migration service; verify the migration profile resolves both database connections and does not start Delivery or Courier as long-running services.
 
 ## 3. Document Migration and Normal Operation
 
