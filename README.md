@@ -1,6 +1,6 @@
 # Food Ordering Platform
 
-This repository owns the shared order contract and the local Docker Compose environment for RabbitMQ, PostgreSQL, MongoDB, and the sibling runtime services.
+This repository owns the shared order contract and the local Docker Compose environment for RabbitMQ, PostgreSQL, and the sibling runtime services. MongoDB is retained only as an opt-in source for Delivery's one-time migration and recovery.
 
 ## Run the local stack
 
@@ -23,21 +23,72 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-`.env` is ignored by Git. Do not commit credentials. The normal stack starts RabbitMQ, PostgreSQL, MongoDB, the Router, both Order Services, Delivery, and the Courier Simulator; it does not generate orders:
+`.env` is ignored by Git. Do not commit credentials. The Order Services and Delivery use separate PostgreSQL databases and users. MongoDB is excluded from normal startup.
 
-```powershell
-docker compose up --build -d --wait
-docker compose ps
-```
-
-For an existing `postgres_data` volume, PostgreSQL's initialization scripts do not run automatically. Add the Delivery database variables from `.env.example` to `.env` and set a local-only password, then provision the databases without replacing existing data:
+On a fresh `postgres_data` volume, PostgreSQL automatically runs the initialization script and creates the isolated databases and roles. For an existing PostgreSQL volume, the init script is not run automatically. Add the three `DELIVERY_*` variables from `.env.example` to `.env`, set a local-only password, and provision the new database and role before starting Delivery:
 
 ```powershell
 docker compose up -d postgres
 docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-create-order-databases.sh
 ```
 
-The provisioning script is safe to rerun; it creates missing roles and databases and leaves existing databases intact.
+Provisioning is idempotent and leaves existing database contents intact. For an existing MongoDB-backed installation, do not start Delivery or the Courier Simulator against PostgreSQL until the migration below has completed and been verified.
+
+### One-time MongoDB migration and cutover
+
+Run this procedure from the platform repository during a maintenance window. It keeps RabbitMQ available so queued delivery requests are retained. The migration reads the existing MongoDB replica set and writes to the dedicated Delivery PostgreSQL database; it does not delete MongoDB data.
+
+Stop every Delivery and Courier Simulator instance, then stop MongoDB before taking a filesystem-level backup. Do not stop RabbitMQ:
+
+```powershell
+docker compose --profile migration stop delivery-service courier-simulator
+docker compose --profile migration stop mongodb
+```
+
+Resolve the existing Compose-managed MongoDB volume and save a verified archive outside the repository and Compose volumes:
+
+```powershell
+$mongoVolumes = @(docker volume ls `
+  --filter "label=com.docker.compose.project=food-ordering-platform" `
+  --filter "label=com.docker.compose.volume=mongodb_data" `
+  --format "{{.Name}}")
+if ($LASTEXITCODE -ne 0 -or $mongoVolumes.Count -ne 1) {
+  throw "Expected exactly one existing food-ordering-platform MongoDB volume."
+}
+
+$backupDirectory = Join-Path $env:USERPROFILE "delivery-migration-backups"
+New-Item -ItemType Directory -Force -Path $backupDirectory | Out-Null
+$backupName = "delivery-mongodb-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".tar.gz"
+docker run --rm `
+  --mount "type=volume,src=$($mongoVolumes[0]),dst=/source,readonly" `
+  --mount "type=bind,source=$backupDirectory,target=/backup" `
+  alpine:3.21 sh -c "tar -czf '/backup/$backupName' -C /source . && tar -tzf '/backup/$backupName' > /dev/null"
+if ($LASTEXITCODE -ne 0) {
+  throw "MongoDB volume backup or archive verification failed."
+}
+Get-Item (Join-Path $backupDirectory $backupName) | Select-Object Name, Length
+```
+
+Ensure PostgreSQL has the Delivery database provisioned as described above. Start PostgreSQL and the MongoDB source, then run the one-shot migration:
+
+```powershell
+docker compose --profile migration up -d --wait postgres mongodb
+docker compose --profile migration run --rm delivery-migration
+```
+
+The migration command waits for PostgreSQL health and for `mongodb-init` to finish configuring the replica set. It runs with `--spring.profiles.active=migration` and `--delivery.migration.execute=true`; it does not start the normal Delivery or Courier services.
+
+Proceed only if the command exits successfully and its logs contain `MongoDB migration verified` with counts for all four collections (`drivers`, `deliveries`, `simulator_dispatch`, and `driver_transitions`). A conflict, failed command, or count/state mismatch means **do not cut over**. The migration rolls back its PostgreSQL transaction on failure; retain the MongoDB source and backup, investigate, and rerun only when safe.
+
+Once PostgreSQL is provisioned—and, for a legacy MongoDB-backed installation, migration verification succeeds—stop MongoDB without removing its volume, then start the standard stack. The default profile uses PostgreSQL for Delivery and does not start MongoDB:
+
+```powershell
+docker compose --profile migration stop mongodb
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Check the readiness endpoints below before resuming normal activity. Keep `mongodb_data` and the verified archive as recovery sources until the cutover is accepted. Before PostgreSQL has accepted new application writes, a failed cutover can return to the previous MongoDB-backed application version. After PostgreSQL has accepted writes, do not switch back to stale MongoDB data; preserve PostgreSQL and reconcile forward. Never use `docker compose down --volumes` during migration or recovery.
 
 To also start the Order Generator, which continuously creates orders every five seconds by default, enable the `demo` profile:
 
@@ -56,17 +107,16 @@ docker compose --profile demo stop order-generator
 
 RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, In-Store Order Service `8082`, Delivery `8083`, and Courier Simulator `8090`. The application ports are bound to localhost.
 
-### MongoDB replica set
+### MongoDB migration source
 
-MongoDB is available only on the private Compose network at `mongodb:27017`; it is not published to the host. The `mongodb-init` one-shot service initializes the persistent `rs0` replica set and waits for its primary to become ready. Start and inspect MongoDB independently with:
+MongoDB and its `mongodb-init` replica-set initializer are in the opt-in `migration` profile and are not part of the normal stack. Use them only for the maintenance-window migration or deliberate recovery work. During migration, they are available on the private Compose network at `mongodb:27017`; MongoDB is not published for normal application use.
 
 ```powershell
-docker compose up -d mongodb mongodb-init
-docker compose ps -a mongodb mongodb-init
-docker compose exec -T mongodb mongosh --quiet --eval "if (rs.status().myState !== 1) quit(1)"
+docker compose --profile migration ps -a mongodb mongodb-init
+docker compose --profile migration exec -T mongodb mongosh --quiet --eval "if (rs.status().myState !== 1) quit(1)"
 ```
 
-The final command exits successfully only when the replica-set member is primary. Normal `docker compose down` preserves the `mongodb_data` volume along with the other named volumes.
+The final command exits successfully only when the replica-set member is primary. The `mongodb_data` volume is retained after cutover as a recovery source; PostgreSQL is authoritative once Delivery starts accepting writes there.
 
 Check application readiness from PowerShell with `curl.exe`:
 
@@ -78,7 +128,7 @@ curl.exe --fail http://localhost:8083/actuator/health/readiness
 curl.exe --fail http://localhost:8090/health/ready
 ```
 
-The Order Services' readiness checks include PostgreSQL. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy. Delivery readiness includes MongoDB and RabbitMQ. The Courier Simulator remains not ready until it obtains and reconciles a valid snapshot from Delivery.
+The Order Services' readiness checks include their isolated PostgreSQL databases. Router readiness checks RabbitMQ; downstream availability is handled by its delivery retry policy. After cutover, Delivery readiness checks PostgreSQL and RabbitMQ, not MongoDB. The Courier Simulator remains not ready until it obtains and reconciles a valid snapshot from healthy Delivery.
 
 ### Delivery and Courier Simulator
 
@@ -89,7 +139,7 @@ delivery-service/
 courier-simulation/
 ```
 
-Delivery uses the private `mongodb:27017` replica-set URI, the existing RabbitMQ credentials from `.env`, and `http://courier-simulator:8090` for simulator dispatch. Courier Simulator uses `http://delivery-service:8080` for snapshot, transition, deadline, and completion HTTP calls. It does not receive MongoDB configuration.
+In normal operation, Delivery uses its dedicated `DELIVERY_DB`, `DELIVERY_USER`, and `DELIVERY_PASSWORD` PostgreSQL settings plus the existing RabbitMQ credentials from `.env`. It calls `http://courier-simulator:8090` for simulator dispatch. The legacy MongoDB URI is supplied only to the one-shot migration service in the `migration` profile. Courier Simulator uses `http://delivery-service:8080` for snapshot, transition, deadline, and completion HTTP calls and does not receive database credentials.
 
 The Courier health endpoints are:
 
@@ -101,7 +151,8 @@ Delivery metrics are at `http://localhost:8083/actuator/prometheus`. Delivery an
 
 - the Delivery service repository must include its Java 21 Dockerfile;
 - the Courier Simulator repository must include its Go Dockerfile;
-- the `mongodb-init` service must initialize `rs0` before Delivery starts;
+- the Delivery PostgreSQL migration must be verified before starting the normal Delivery service for an existing MongoDB-backed installation;
+- PostgreSQL and RabbitMQ must be healthy before Delivery starts;
 - Delivery must become healthy before Courier starts.
 
 Courier is reconciled from Delivery only after it has obtained a valid snapshot. A `503` from `/health/ready` means reconciliation is incomplete or Delivery is unavailable; do not add local substitute state.
@@ -207,16 +258,18 @@ Courier should report its readiness and bounded transition/retry metrics.
 
 ### Stop and reset
 
-Stop and remove the core stack while preserving the named data volumes:
+Stop and remove the normal stack while preserving the named data volumes:
 
 ```powershell
 docker compose down
 ```
 
-If the demo profile was used, include it when stopping/removing the stack:
+If the demo or migration profile was used, include the active profile when stopping/removing the stack:
 
 ```powershell
 docker compose --profile demo down
+docker compose --profile migration down
+docker compose --profile demo --profile migration down
 ```
 
 Inspect the active Compose project's volumes with:
@@ -225,7 +278,7 @@ Inspect the active Compose project's volumes with:
 docker volume ls --filter label=com.docker.compose.project=food-ordering-platform
 ```
 
-To deliberately erase all local broker and database data, including MongoDB, run `docker compose down --volumes` (or `docker compose --profile demo down --volumes` if the demo was used). This is destructive and must only be used when the local data is disposable; never use it against production data.
+To deliberately erase all local broker and database data, including the retained MongoDB volume, run `docker compose --profile migration down --volumes` (or `docker compose --profile demo --profile migration down --volumes` if the demo was used). This is destructive and must only be used when all local data is disposable; never use it during migration or recovery, or against production data.
 
 ## Order contract
 
