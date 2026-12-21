@@ -2,8 +2,8 @@
 
 ## 1. Driver and delivery lifecycle panels
 
-- [ ] 1.1 Add Drivers panels for total, active, inactive, available, and busy values derived from `delivery_driver_state`; verify the exact `RED/GREEN/YELLOW` mapping and that no duplicate raw gauges are added.
-- [ ] 1.2 Add Deliveries panels for requests, pending deliveries, failed assignment attempts, completed deliveries, physical duration P50/P95/P99, and waiting-time P50/P95/P99; verify the PromQL uses existing source series and the new lifecycle series with bounded labels.
+- [x] 1.1 Add Drivers panels for total, active, inactive, available, and busy values derived from `delivery_driver_state`; verify the exact `RED/GREEN/YELLOW` mapping and that no duplicate raw gauges are added.
+- [x] 1.2 Add Deliveries panels for requests, pending deliveries, failed assignment attempts, completed deliveries, physical duration P50/P95/P99, and waiting-time P50/P95/P99; verify the PromQL uses existing source series and the new lifecycle series with bounded labels.
 
 ## 2. Documentation and integration
 

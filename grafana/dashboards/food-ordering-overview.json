@@ -163,6 +163,81 @@
           ],
           "title": "Delivery driver state gauges",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":24,"x":0,"y":8},
+          "id": 25,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum(delivery_driver_state)",
+              "legendFormat": "total",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum(delivery_driver_state{state=~\"GREEN|YELLOW\"})",
+              "legendFormat": "active (GREEN + YELLOW)",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "delivery_driver_state{state=\"RED\"}",
+              "legendFormat": "inactive (RED)",
+              "range": true,
+              "refId": "C"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "delivery_driver_state{state=\"GREEN\"}",
+              "legendFormat": "available (GREEN)",
+              "range": true,
+              "refId": "D"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "delivery_driver_state{state=\"YELLOW\"}",
+              "legendFormat": "busy (YELLOW)",
+              "range": true,
+              "refId": "E"
+            }
+          ],
+          "title": "Driver totals and availability",
+          "type": "timeseries"
         }
       ],
       "title": "Drivers",
@@ -324,6 +399,191 @@
             {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (operation) (rate(courier_simulator_delivery_retries_total[5m]))", "legendFormat": "{{operation}} retries", "range": true, "refId": "B"}
           ],
           "title": "Courier Simulator transitions and retries",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":0,"y":24},
+          "id": 26,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum(delivery_event_intake_total)",
+              "legendFormat": "requests",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "delivery_delivery_state{state=\"PENDING\"}",
+              "legendFormat": "pending",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum(delivery_assignment_duration_seconds_count{outcome=\"error\"})",
+              "legendFormat": "failed assignment attempts",
+              "range": true,
+              "refId": "C"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "deliveries_completed_total",
+              "legendFormat": "completed",
+              "range": true,
+              "refId": "D"
+            }
+          ],
+          "title": "Delivery lifecycle counts",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":12,"y":24},
+          "id": 27,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
+              "legendFormat": "p50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
+              "legendFormat": "p95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
+              "legendFormat": "p99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Physical delivery duration (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":0,"y":32},
+          "id": 28,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
+              "legendFormat": "p50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
+              "legendFormat": "p95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
+              "legendFormat": "p99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment waiting time (P50/P95/P99)",
           "type": "timeseries"
         }
       ],
