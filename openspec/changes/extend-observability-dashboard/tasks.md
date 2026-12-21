@@ -7,8 +7,8 @@
 
 ## 2. Documentation and integration
 
-- [ ] 2.1 Update the README observability section with the new Drivers and Deliveries panels, metric sources, failed-assignment meaning, and Delivery-before-dashboard deployment order; verify documented filenames and metric names match the repository.
-- [ ] 2.2 Import the completed dashboard and verify all four rows, existing measurements, and new lifecycle queries with controlled assignment/completion traffic; verify empty histograms remain unavailable rather than becoming zero.
+- [x] 2.1 Update the README observability section with the new Drivers and Deliveries panels, metric sources, failed-assignment meaning, and Delivery-before-dashboard deployment order; verify documented filenames and metric names match the repository.
+- [x] 2.2 Import the completed dashboard and verify all four rows, existing measurements, and new lifecycle queries with controlled assignment/completion traffic; verify empty histograms remain unavailable rather than becoming zero.
 
 ## Workflow follow-up
 

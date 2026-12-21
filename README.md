@@ -195,6 +195,15 @@ The dashboard includes:
 - successful-assignment throughput;
 - Delivery JVM/system CPU, JVM heap/non-heap memory, and Prometheus process
   memory.
+- Driver total, active, inactive, available, and busy views derived from
+  `delivery_driver_state`:
+  - total: all driver-state gauges;
+  - active: `GREEN` plus `YELLOW`;
+  - inactive: `RED`;
+  - available: `GREEN`;
+  - busy: `YELLOW`.
+- Delivery request, pending, failed-assignment, and completed counts;
+- P50/P95/P99 physical delivery duration and assignment waiting time.
 
 The Delivery performance panels depend on the
 `instrument-delivery-performance-metrics` change in the sibling
@@ -203,6 +212,15 @@ these panels, then verify `driver_selection_duration_seconds`,
 `delivery_assignment_duration_seconds`, and `db_query_duration_seconds`
 appear in Prometheus. Cache-hit-ratio panels are intentionally omitted until
 a cache and its metrics exist.
+
+The lifecycle panels depend on the
+`instrument-delivery-lifecycle-metrics` change in the sibling
+`delivery-service` repository. Implement and deploy that change before using
+the completed-delivery and duration panels, then verify
+`deliveries_completed_total`, `delivery_duration_seconds`, and
+`delivery_waiting_time_seconds` appear in Prometheus. The failed-delivery
+panel means failed assignment attempts because Delivery has no persisted
+failed-delivery status.
 
 Delivery and Courier dashboard labels are bounded; they do not contain order,
 driver, assignment, or event IDs.
