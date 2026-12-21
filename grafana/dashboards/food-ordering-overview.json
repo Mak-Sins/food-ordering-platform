@@ -156,12 +156,12 @@
               },
               "editorMode": "code",
               "expr": "delivery_driver_state",
-              "legendFormat": "driver {{state}}",
+              "legendFormat": "state={{state}}",
               "range": true,
               "refId": "B"
             }
           ],
-          "title": "Driver state",
+          "title": "Delivery driver state gauges",
           "type": "timeseries"
         }
       ],
@@ -480,12 +480,12 @@
               },
               "editorMode": "code",
               "expr": "histogram_quantile(0.95, sum by (le, order_type) (rate(food_order_delivery_duration_seconds_bucket[5m])))",
-              "legendFormat": "{{order_type}} p95",
+              "legendFormat": "{{order_type}} Router-to-order-service p95",
               "range": true,
               "refId": "A"
             }
           ],
-          "title": "Downstream delivery latency (p95)",
+          "title": "Router-to-order-service delivery latency (p95)",
           "type": "timeseries"
         },
         {
