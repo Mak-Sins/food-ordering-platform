@@ -166,6 +166,10 @@ To connect the existing Grafana Windows service:
 1. Open <http://localhost:3000>, add a **Prometheus** data source, and set its server URL to `http://127.0.0.1:9090`. Save and test the connection.
 2. In Grafana, open **Dashboards** and choose **Import**. Upload [food-ordering-overview.json](./grafana/dashboards/food-ordering-overview.json), select the Prometheus data source when prompted, and import the dashboard.
 
+The dashboard keeps one overview and organizes panels into four collapsible
+rows: **Drivers**, **Deliveries**, **Performance**, and **Optimization**.
+Service availability remains above the rows.
+
 The Router and both Order Service repositories expose Prometheus metrics through `/actuator/prometheus`. Their targets should be `UP` when running images built from those instrumented service sources. Order-flow panels show data after orders have been processed; the normal Compose stack does not generate orders, so start the `demo` profile when you want continuous sample traffic.
 
 Delivery is scraped at `delivery-service:8080/actuator/prometheus`, and the
@@ -186,6 +190,19 @@ The dashboard includes:
 - Courier readiness, active workers, assignment timers, driver timers,
   transitions, and retry rates;
 - existing RabbitMQ, order-flow, persistence, and latency measurements.
+- P50/P95/P99 driver-selection, assignment, and database-query latency from
+  the Delivery service;
+- successful-assignment throughput;
+- Delivery JVM/system CPU, JVM heap/non-heap memory, and Prometheus process
+  memory.
+
+The Delivery performance panels depend on the
+`instrument-delivery-performance-metrics` change in the sibling
+`delivery-service` repository. Implement and deploy that change before using
+these panels, then verify `driver_selection_duration_seconds`,
+`delivery_assignment_duration_seconds`, and `db_query_duration_seconds`
+appear in Prometheus. Cache-hit-ratio panels are intentionally omitted until
+a cache and its metrics exist.
 
 Delivery and Courier dashboard labels are bounded; they do not contain order,
 driver, assignment, or event IDs.

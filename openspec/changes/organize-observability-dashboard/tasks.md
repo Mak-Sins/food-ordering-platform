@@ -13,8 +13,8 @@
 
 ## 3. Document and integrate
 
-- [ ] 3.1 Update the README's existing Prometheus and Grafana section with the four row categories, the new Delivery metric sources, the Delivery-before-dashboard order, and the dashboard import steps; verify the documented filenames and order match the repository.
-- [ ] 3.2 Import the completed dashboard and verify all four rows, existing measurements, and new performance/optimization queries with a controlled assignment workload; verify empty histograms are shown as unavailable rather than zero latency.
+- [x] 3.1 Update the README's existing Prometheus and Grafana section with the four row categories, the new Delivery metric sources, the Delivery-before-dashboard order, and the dashboard import steps; verify the documented filenames and order match the repository.
+- [x] 3.2 Import the completed dashboard and verify all four rows, existing measurements, and new performance/optimization queries with a controlled assignment workload; verify empty histograms are shown as unavailable rather than zero latency.
 
 ## Workflow follow-up
 
