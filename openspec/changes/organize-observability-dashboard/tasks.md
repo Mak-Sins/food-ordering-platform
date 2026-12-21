@@ -2,8 +2,8 @@
 
 ## 1. Organize existing dashboard panels
 
-- [ ] 1.1 Add collapsible Drivers, Deliveries, Performance, and Optimization rows to the existing dashboard while retaining the service-availability overview; verify the JSON parses and Grafana imports it with the existing dashboard UID and Prometheus datasource variable.
-- [ ] 1.2 Move existing state, delivery, order-flow, simulator, and RabbitMQ panels into the appropriate rows without changing their source metric semantics; verify every existing panel remains represented with its original query or an equivalent query.
+- [x] 1.1 Add collapsible Drivers, Deliveries, Performance, and Optimization rows to the existing dashboard while retaining the service-availability overview; verify the JSON parses and Grafana imports it with the existing dashboard UID and Prometheus datasource variable.
+- [x] 1.2 Move existing state, delivery, order-flow, simulator, and RabbitMQ panels into the appropriate rows without changing their source metric semantics; verify every existing panel remains represented with its original query or an equivalent query.
 
 ## 2. Add performance and optimization views
 
