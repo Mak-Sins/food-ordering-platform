@@ -487,6 +487,183 @@
           ],
           "title": "Downstream delivery latency (p95)",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":12,"y":8},
+          "id": 18,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le, outcome) (rate(driver_selection_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le, outcome) (rate(driver_selection_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le, outcome) (rate(driver_selection_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Driver selection latency (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":0,"y":16},
+          "id": 19,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le, outcome) (rate(delivery_assignment_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le, outcome) (rate(delivery_assignment_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le, outcome) (rate(delivery_assignment_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{outcome}} p99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment latency (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":12,"y":16},
+          "id": 20,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le, operation, outcome) (rate(db_query_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{operation}} / {{outcome}} p50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le, operation, outcome) (rate(db_query_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{operation}} / {{outcome}} p95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le, operation, outcome) (rate(db_query_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{operation}} / {{outcome}} p99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Database query latency (P50/P95/P99)",
+          "type": "timeseries"
         }
       ],
       "title": "Performance",
@@ -648,6 +825,49 @@
             }
           ],
           "title": "RabbitMQ consumers",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":0,"y":8},
+          "id": 21,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum(rate(delivery_assignment_duration_seconds_count{outcome=\"assigned\"}[5m]))",
+              "legendFormat": "successful assignments/s",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Successful assignment throughput",
           "type": "timeseries"
         }
       ],

@@ -7,7 +7,7 @@
 
 ## 2. Add performance and optimization views
 
-- [ ] 2.1 After the Delivery metrics change is implemented and deployed, add P50/P95/P99 panels for driver selection, assignment, and database-operation histograms, plus successful-assignment throughput; verify the bucket and count series are scraped and the queries preserve bounded outcome/operation dimensions.
+- [x] 2.1 After the Delivery metrics change is implemented and deployed, add P50/P95/P99 panels for driver selection, assignment, and database-operation histograms, plus successful-assignment throughput; verify the bucket and count series are scraped and the queries preserve bounded outcome/operation dimensions.
 - [ ] 2.2 Add panels for currently exposed JVM/process CPU and memory series and existing RabbitMQ queue depth; verify each queried series exists at a scraped target, no container exporter is introduced, and no cache hit-ratio panel is shown without a cache metric source.
 - [ ] 2.3 Correct panel titles and legends to preserve the meaning of Router downstream latency and Delivery driver-state labels; verify no panel implies physical courier duration or unsupported driver totals.
 
