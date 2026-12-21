@@ -869,6 +869,159 @@
           ],
           "title": "Successful assignment throughput",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":12,"y":8},
+          "id": 22,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "process_cpu_usage{job=\"delivery-service\"}",
+              "legendFormat": "Delivery JVM CPU",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "system_cpu_usage{job=\"delivery-service\"}",
+              "legendFormat": "Delivery host CPU",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Delivery JVM and system CPU",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":0,"y":16},
+          "id": 23,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum by (area) (jvm_memory_used_bytes{job=\"delivery-service\"})",
+              "legendFormat": "{{area}} used",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "sum by (area) (jvm_memory_max_bytes{job=\"delivery-service\"})",
+              "legendFormat": "{{area}} max",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Delivery JVM memory",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {"h":8,"w":12,"x":12,"y":16},
+          "id": 24,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {"mode": "single", "sort": "none"}
+          },
+          "targets": [
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "process_resident_memory_bytes{job=\"prometheus\"}",
+              "legendFormat": "Prometheus resident memory",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+              "editorMode": "code",
+              "expr": "process_virtual_memory_bytes{job=\"prometheus\"}",
+              "legendFormat": "Prometheus virtual memory",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Prometheus process memory",
+          "type": "timeseries"
         }
       ],
       "title": "Optimization",
