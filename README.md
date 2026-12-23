@@ -25,7 +25,7 @@ notepad .env
 
 `.env` is ignored by Git. Do not commit credentials. The Order Services and Delivery use separate PostgreSQL databases and users. MongoDB is excluded from normal startup.
 
-On a fresh `postgres_data` volume, PostgreSQL automatically runs the initialization script and creates the isolated databases and roles. For an existing PostgreSQL volume, the init script is not run automatically. Add the three `DELIVERY_*` variables from `.env.example` to `.env`, set a local-only password, and provision the new database and role before starting Delivery:
+On a fresh `postgres_data` volume, PostgreSQL automatically runs the initialization script and creates the isolated databases, application and monitoring roles, and `pg_stat_statements` extensions. For an existing PostgreSQL volume, the init script is not run automatically. Add the three `DELIVERY_*` variables and both `POSTGRES_MONITORING_*` variables from `.env.example` to `.env`, and set local-only passwords. Then restart PostgreSQL so the `pg_stat_statements` preload setting takes effect and provision the roles and extensions:
 
 ```powershell
 docker compose up -d postgres
@@ -182,7 +182,31 @@ Courier is reconciled from Delivery only after it has obtained a valid snapshot.
 
 ### Prometheus and Grafana
 
-Prometheus starts with the normal Compose stack. Its UI is at <http://localhost:9090>; it scrapes RabbitMQ and the application targets over the private Compose network. Stop any host-launched `prometheus.exe` first to avoid a port conflict.
+Prometheus starts with the normal Compose stack and retains its five-second scrape interval. Its UI is at <http://localhost:9090>; it scrapes RabbitMQ, the application services, container resources, and PostgreSQL over the Compose networks. Stop any host-launched `prometheus.exe` first to avoid a port conflict.
+
+#### Container and database exporters
+
+The normal stack starts the Docker Engine stats exporter, its API proxy, and
+`postgres_exporter`; no extra profile is needed. The Telegraf exporter reads
+per-container CPU, memory, and throttling data from Docker and labels each
+series with its Compose service and project. The Caddy proxy is the only
+service mounted to the Docker socket. It allows only `GET`/`HEAD` requests
+for Docker API ping/version negotiation, daemon info, container listing,
+inspection, and stats; it rejects log reads and all write requests. The
+proxy and exporter are private to their Compose networks, and neither
+publishes a host port.
+
+Set `POSTGRES_MONITORING_USER` and `POSTGRES_MONITORING_PASSWORD` in the
+ignored local `.env` using local-only credentials. The monitoring role is
+granted `pg_monitor` and connection access only to the three service
+databases. PostgreSQL query statistics are keyed by database and query ID;
+Prometheus receives neither raw SQL text nor query parameter values.
+
+In Prometheus, open **Status > Targets** and verify the
+`docker-container-exporter` and `postgres-exporter` jobs are `UP`. Example
+queries include `docker_container_cpu_usage_percent`,
+`docker_container_mem_usage`, `docker_container_cpu_throttling_throttled_periods`,
+`pg_up`, and `pg_stat_statements_calls_total`.
 
 To connect the existing Grafana Windows service:
 

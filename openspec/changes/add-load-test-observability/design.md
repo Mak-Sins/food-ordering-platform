@@ -18,7 +18,7 @@ Prometheus currently scrapes every five seconds and the dashboard commonly calcu
 
 ## Decisions
 
-- Add cAdvisor to the Compose network and scrape per-container CPU usage, memory working set, and throttling. Use stable Compose-service labels in dashboards and restrict mounts/permissions to the minimum required; do not publish its endpoint to the host.
+- Add a Docker Engine API stats exporter to Compose and scrape per-container CPU usage, memory working set, and CPU throttling. Put Docker API access behind a private, read-only allow-list proxy limited to the container list, inspect, stats, and daemon info endpoints required by the exporter. Use stable Compose-service labels and do not publish the proxy or exporter to the host.
 - Add `postgres_exporter` with a dedicated least-privilege monitoring role. Enable `pg_stat_statements` at PostgreSQL startup and create the extension for the service databases. Export connection activity, lock waits, and query statistics keyed by database/query ID; do not export secrets, query parameter values, or raw order data.
 - Retain the default Prometheus configuration for regular use. Add a Compose overlay and alternate Prometheus configuration for load testing, with a one-second scrape interval and matching timeout. The high-resolution config also scrapes the demo-profile generator. Keep normal five-second collection unchanged.
 - Reuse Spring/Micrometer runtime series for heap/non-heap, GC pause, live threads, and Hikari pending connections. Keep the dashboard focused on one metric per panel; show P50/P95/P99 together, and use a selector or operation-specific panels where labels would otherwise create too many lines.
@@ -29,7 +29,7 @@ Prometheus currently scrapes every five seconds and the dashboard commonly calcu
 
 ## Risks / Trade-offs
 
-- [Risk] cAdvisor may require broad host visibility and can expose container metadata → Use a pinned image, read-only mounts, Compose-network-only access, and verify operation in Docker Desktop before accepting the setup.
+- [Risk] The Docker Engine API can grant host-level control and expose container metadata → Keep the socket only on a dedicated API proxy, disable non-GET methods, allow-list only the required container and info endpoints, keep both proxy and exporter private to the Compose network, and verify that the exporter exposes only the required metrics.
 - [Risk] PostgreSQL query statistics add overhead and query metadata can be sensitive → Use a monitoring role, query IDs rather than raw SQL/parameters, and document the statistics reset/retention behavior.
 - [Risk] One-second scraping adds storage and CPU overhead → Enable it only through the load-test overlay and retain the default scrape settings otherwise.
 - [Risk] P99 values are noisy when a run contains too few observations → Include sample counts and actual throughput in the report; avoid interpreting low-volume percentiles as stable.

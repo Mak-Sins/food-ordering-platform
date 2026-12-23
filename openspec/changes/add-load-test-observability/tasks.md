@@ -2,8 +2,8 @@
 
 ## 1. Add resource and database collection
 
-- [ ] 1.1 Add cAdvisor and a least-privilege PostgreSQL exporter to Compose, enable `pg_stat_statements` for the service databases, and configure default Prometheus scrapes; verify `docker compose config` and live exporter targets.
-- [ ] 1.2 Document exporter startup, monitoring credentials, query-statistics privacy, and normal-stack behavior; verify the documented Compose commands work without publishing exporter ports to the host.
+- [x] 1.1 Add a Docker Engine API stats exporter behind a read-only allow-list proxy and a least-privilege PostgreSQL exporter to Compose, enable `pg_stat_statements` for the service databases, and configure default Prometheus scrapes; verify `docker compose config`, live exporter targets, and distinct per-container resource series.
+- [x] 1.2 Document exporter startup, monitoring credentials, query-statistics privacy, and normal-stack behavior; verify the documented Compose commands work without publishing exporter ports to the host.
 
 ## 2. Add high-resolution load-test collection
 

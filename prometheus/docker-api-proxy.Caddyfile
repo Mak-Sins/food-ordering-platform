@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https off
+}
+
+:2375 {
+	@docker_read {
+		method GET HEAD
+		path_regexp docker_api ^/(v[0-9]+\.[0-9]+/)?(_ping|version|info|containers/json|containers/[a-f0-9]{12,64}/(json|stats))$
+	}
+
+	handle @docker_read {
+		reverse_proxy unix//var/run/docker.sock
+	}
+
+	handle {
+		respond "Forbidden" 403
+	}
+}

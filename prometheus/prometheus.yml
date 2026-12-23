@@ -48,3 +48,13 @@ scrape_configs:
     static_configs:
       - targets:
           - courier-simulator:8090
+
+  - job_name: docker-container-exporter
+    static_configs:
+      - targets:
+          - docker-metrics-exporter:9273
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets:
+          - postgres-exporter:9187
