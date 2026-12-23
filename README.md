@@ -97,6 +97,29 @@ docker compose --profile demo up --build -d --wait
 docker compose --profile demo ps
 ```
 
+The demo exposes the Order Generator rate-control API on host port `8091`.
+Choose one multiplier with a `PUT` request from PowerShell:
+
+```powershell
+# 1x: nominally one order every 5 seconds
+curl.exe --request PUT --header "Content-Type: application/json" --data '{"multiplier":1}' http://localhost:8091/control/generation-rate
+
+# 5x: nominally one order every second
+curl.exe --request PUT --header "Content-Type: application/json" --data '{"multiplier":5}' http://localhost:8091/control/generation-rate
+
+# 10x: nominally two orders per second
+curl.exe --request PUT --header "Content-Type: application/json" --data '{"multiplier":10}' http://localhost:8091/control/generation-rate
+
+# 50x: nominally ten orders per second
+curl.exe --request PUT --header "Content-Type: application/json" --data '{"multiplier":50}' http://localhost:8091/control/generation-rate
+```
+
+Run only the command for the rate you want; each request replaces the current
+multiplier. The response reports the selected multiplier and nominal interval,
+for example `{"multiplier":50,"intervalMillis":100}`. Generation remains
+sequential, so RabbitMQ publish latency and retries can reduce the actual rate.
+The multiplier returns to 1x when the generator restarts.
+
 Stop the generator without stopping the rest of the demo:
 
 ```powershell
@@ -105,7 +128,7 @@ docker compose --profile demo stop order-generator
 
 ### Check readiness and observe orders
 
-RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, In-Store Order Service `8082`, Delivery `8083`, and Courier Simulator `8090`. The application ports are bound to localhost.
+RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, In-Store Order Service `8082`, Delivery `8083`, Courier Simulator `8090`, and Order Generator control API `8091` (demo profile only). The application ports are bound to localhost.
 
 ### MongoDB migration source
 

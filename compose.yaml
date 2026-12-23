@@ -253,6 +253,8 @@ services:
       context: ../order-generator
     profiles:
       - demo
+    ports:
+      - "127.0.0.1:8091:8091"
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
