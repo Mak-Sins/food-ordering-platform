@@ -184,6 +184,31 @@ Courier is reconciled from Delivery only after it has obtained a valid snapshot.
 
 Prometheus starts with the normal Compose stack and retains its five-second scrape interval. Its UI is at <http://localhost:9090>; it scrapes RabbitMQ, the application services, container resources, and PostgreSQL over the Compose networks. Stop any host-launched `prometheus.exe` first to avoid a port conflict.
 
+#### High-resolution load-test collection
+
+For a focused run, use the load-test Compose overlay with the `demo` profile.
+It switches Prometheus to one-second scrapes and adds one-minute P50/P95/P99
+recording rules for the existing latency histograms and Order Generator. The
+recorded percentiles need about one minute of samples to become available.
+This mode adds monitoring overhead; use it for controlled tests rather than
+normal operation.
+
+```powershell
+docker compose -f compose.yaml -f compose.load-test.yaml --profile demo up --build -d --wait
+```
+
+Stop the generator and restore Prometheus to its normal five-second
+configuration without stopping the other services or deleting volumes:
+
+```powershell
+docker compose -f compose.yaml -f compose.load-test.yaml --profile demo stop order-generator
+docker compose -f compose.yaml up -d prometheus
+```
+
+Use the base Compose file for the restore command; applying the overlay again
+keeps one-second collection enabled. The regular dashboard continues using its
+existing queries until the load-test dashboard panels are added.
+
 #### Container and database exporters
 
 The normal stack starts the Docker Engine stats exporter, its API proxy, and

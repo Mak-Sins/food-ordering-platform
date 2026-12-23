@@ -1,0 +1,69 @@
+global:
+  scrape_interval: 1s
+  scrape_timeout: 1s
+  evaluation_interval: 1s
+
+rule_files:
+  - /etc/prometheus/load-test-rules.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  - job_name: rabbitmq
+    metrics_path: /metrics/detailed
+    params:
+      family:
+        - queue_coarse_metrics
+        - queue_metrics
+    static_configs:
+      - targets:
+          - rabbitmq:15692
+
+  - job_name: router-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - router-service:8080
+
+  - job_name: online-order-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - online-order-service:8080
+
+  - job_name: in-store-order-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - in-store-order-service:8080
+
+  - job_name: delivery-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - delivery-service:8080
+
+  - job_name: courier-simulator
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - courier-simulator:8090
+
+  - job_name: docker-container-exporter
+    static_configs:
+      - targets:
+          - docker-metrics-exporter:9273
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets:
+          - postgres-exporter:9187
+
+  - job_name: order-generator
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - order-generator:8091

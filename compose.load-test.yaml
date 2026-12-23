@@ -1,0 +1,5 @@
+services:
+  prometheus:
+    volumes:
+      - ./prometheus/prometheus.load-test.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/load-test-rules.yml:/etc/prometheus/load-test-rules.yml:ro

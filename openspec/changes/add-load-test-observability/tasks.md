@@ -7,8 +7,8 @@
 
 ## 2. Add high-resolution load-test collection
 
-- [ ] 2.1 Add a Prometheus load-test configuration and Compose overlay with one-second scraping, the demo-profile generator target, and short histogram windows; verify the overlay renders with `docker compose ... config` and Prometheus accepts the configuration.
-- [ ] 2.2 Document how to start and stop the load-test profile while preserving the normal five-second collection settings; verify both normal and load-test configurations retain the existing service targets.
+- [x] 2.1 Add a Prometheus load-test configuration and Compose overlay with one-second scraping, the demo-profile generator target, and short histogram windows; verify the overlay renders with `docker compose ... config` and Prometheus accepts the configuration.
+- [x] 2.2 Document how to start and stop the load-test profile while preserving the normal five-second collection settings; verify both normal and load-test configurations retain the existing service targets.
 
 ## 3. Organize the observability dashboard
 
