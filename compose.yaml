@@ -121,6 +121,7 @@ services:
     image: prometheuscommunity/postgres-exporter:v0.17.1
     command:
       - --collector.stat_statements
+      - --extend.query-path=/etc/postgres_exporter/queries.yaml
     environment:
       DATA_SOURCE_URI: postgres:5432/${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}?sslmode=disable
       DATA_SOURCE_USER: ${POSTGRES_MONITORING_USER:?Set POSTGRES_MONITORING_USER}
@@ -128,6 +129,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ./prometheus/postgres-queries.yaml:/etc/postgres_exporter/queries.yaml:ro
     expose:
       - "9187"
     networks:

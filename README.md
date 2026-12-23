@@ -227,12 +227,18 @@ ignored local `.env` using local-only credentials. The monitoring role is
 granted `pg_monitor` and connection access only to the three service
 databases. PostgreSQL query statistics are keyed by database and query ID;
 Prometheus receives neither raw SQL text nor query parameter values.
+The exporter also exposes `pg_lock_waits_waiting{datname}`, a count of
+sessions whose `wait_event_type` is `Lock`; this is distinct from total lock
+counts and should be used to identify sessions blocked on locks.
 
 In Prometheus, open **Status > Targets** and verify the
 `docker-container-exporter` and `postgres-exporter` jobs are `UP`. Example
 queries include `docker_container_cpu_usage_percent`,
 `docker_container_mem_usage`, `docker_container_cpu_throttling_throttled_periods`,
-`pg_up`, and `pg_stat_statements_calls_total`.
+`pg_up`, `pg_stat_statements_calls_total`, and `pg_lock_waits_waiting`.
+The lock-waiter query uses the extended-query configuration deprecated by
+postgres_exporter v0.17.1; keep that exporter pinned until migrating the
+custom query to a dedicated SQL exporter or a built-in collector.
 
 To connect the existing Grafana Windows service:
 
@@ -243,7 +249,8 @@ The dashboard keeps one overview and organizes panels into nine collapsible
 rows: **Drivers**, **Deliveries**, **Performance**, **Latency**, **Database**,
 **Broker**, **Resources**, **Optimization**, and **Load Test**. Service
 availability remains above the rows. Label selectors keep percentile panels
-focused, and each comparison shows P50/P95/P99.
+focused, and each comparison shows P50/P95/P99. Container resource panels are
+filtered by the **Compose project** selector.
 
 The Router and both Order Service repositories expose Prometheus metrics through `/actuator/prometheus`. Their targets should be `UP` when running images built from those instrumented service sources. Order-flow panels show data after orders have been processed; the normal Compose stack does not generate orders, so start the `demo` profile when you want continuous sample traffic.
 
@@ -264,10 +271,17 @@ The dashboard includes:
 - delivery, driver, and assignment-work state gauges;
 - Courier readiness, active workers, assignment timers, driver timers,
   transitions, and retry rates;
-- existing RabbitMQ, order-flow, persistence, and latency measurements.
+- existing RabbitMQ, order-flow, persistence, and latency measurements;
 - P50/P95/P99 driver-selection, assignment, and database-query latency from
   the Delivery service;
 - successful-assignment throughput;
+- per-container CPU, memory, and CPU-throttling percentage;
+- JVM heap/non-heap memory, GC pause-time rate, live threads, and Hikari
+  active/pending connections by service;
+- PostgreSQL connections by state, statement throughput/execution-time rate,
+  and sessions waiting on locks;
+- Order Generator throughput, failed publish outcomes, and load multiplier;
+- seconds since the Courier Simulator last made progress;
 - Delivery JVM/system CPU, JVM heap/non-heap memory, and Prometheus process
   memory.
 - Driver total, active, inactive, available, and busy views derived from

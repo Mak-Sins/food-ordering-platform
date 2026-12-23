@@ -457,6 +457,17 @@
           ],
           "title": "Delivery lifecycle counts",
           "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "s"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":24},
+          "id": 53,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(time() - courier_simulator_last_progress_timestamp_seconds{job=\"courier-simulator\"}) and (courier_simulator_last_progress_timestamp_seconds{job=\"courier-simulator\"} > 0)", "legendFormat": "seconds since progress", "range": true, "refId": "A"}],
+          "title": "Courier time since progress",
+          "type": "timeseries",
+          "description": "Seconds since a successful driver transition or assignment completion. No series appears before the first progress event."
         }
       ],
       "title": "Deliveries",
@@ -845,6 +856,46 @@
           "targets": [{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p50","range":true,"refId":"A"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p95","range":true,"refId":"B"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p99","range":true,"refId":"C"}],
           "title": "Database query latency (P50/P95/P99)",
           "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":8},
+          "id": 49,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname, state) (pg_stat_activity_count{datname=~\"delivery|in_store_orders|online_orders\"})", "legendFormat": "{{datname}} / {{state}}", "range": true, "refId": "A"}],
+          "title": "PostgreSQL connections by database and state",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":8},
+          "id": 50,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_calls_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "title": "PostgreSQL statement throughput",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "s"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":16},
+          "id": 51,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_seconds_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "title": "PostgreSQL statement execution time rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":16},
+          "id": 52,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "pg_lock_waits_waiting{datname=~\"delivery|in_store_orders|online_orders\"}", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "title": "PostgreSQL sessions waiting on locks",
+          "type": "timeseries"
         }
       ],
       "title": "Database",
@@ -1168,6 +1219,86 @@
             }
           ],
           "title": "Prometheus process memory",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "percent"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":8},
+          "id": 41,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "docker_container_cpu_usage_percent{com_docker_compose_project=\"$compose_project\"}", "legendFormat": "{{com_docker_compose_service}}", "range": true, "refId": "A"}],
+          "title": "Container CPU usage by Compose service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "bytes"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":16},
+          "id": 42,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "docker_container_mem_usage{com_docker_compose_project=\"$compose_project\"}", "legendFormat": "{{com_docker_compose_service}}", "range": true, "refId": "A"}],
+          "title": "Container memory usage by Compose service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "percent"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":16},
+          "id": 43,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "100 * sum by (com_docker_compose_service) (rate(docker_container_cpu_throttling_throttled_periods{com_docker_compose_project=\"$compose_project\"}[5m])) / clamp_min(sum by (com_docker_compose_service) (rate(docker_container_cpu_throttling_periods{com_docker_compose_project=\"$compose_project\"}[5m])), 1e-9)", "legendFormat": "{{com_docker_compose_service}}", "range": true, "refId": "A"}],
+          "title": "Container CPU throttled periods by service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "bytes"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":24},
+          "id": 44,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job) (jvm_memory_used_bytes{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\",area=\"heap\"})", "legendFormat": "{{job}} used", "range": true, "refId": "A"}, {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job) (jvm_memory_max_bytes{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\",area=\"heap\"})", "legendFormat": "{{job}} max", "range": true, "refId": "B"}],
+          "title": "JVM heap used and maximum by service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "bytes"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":24},
+          "id": 45,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job) (jvm_memory_used_bytes{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\",area=\"nonheap\"})", "legendFormat": "{{job}}", "range": true, "refId": "A"}],
+          "title": "JVM non-heap memory by service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "s"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":32},
+          "id": 46,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job) (rate(jvm_gc_pause_seconds_sum{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\"}[5m]))", "legendFormat": "{{job}}", "range": true, "refId": "A"}],
+          "title": "JVM garbage-collection pause time rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":32},
+          "id": 47,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "jvm_threads_live_threads{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\"}", "legendFormat": "{{job}}", "range": true, "refId": "A"}],
+          "title": "Live JVM threads by service",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":40},
+          "id": 48,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job, pool) (hikaricp_connections_pending{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\"})", "legendFormat": "{{job}} pending", "range": true, "refId": "A"}, {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (job, pool) (hikaricp_connections_active{job=~\"router-service|online-order-service|in-store-order-service|delivery-service\"})", "legendFormat": "{{job}} active", "range": true, "refId": "B"}],
+          "title": "Hikari active and pending connections",
           "type": "timeseries"
         }
       ],
@@ -1783,6 +1914,36 @@
           "title": "Order Generator publish latency (P50/P95/P99, 1m)",
           "type": "timeseries",
           "description": "Uses the load-test Prometheus 60-second recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
+          "gridPos": {"h":8,"w":24,"x":0,"y":56},
+          "id": 54,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "rate(order_generator_published_orders_total[1m])", "legendFormat": "confirmed orders/s", "range": true, "refId": "A"}, {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "rate(order_generator_publish_attempts_total[1m])", "legendFormat": "publish attempts/s", "range": true, "refId": "B"}],
+          "title": "Order Generator throughput",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":0,"y":64},
+          "id": 55,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (outcome) (rate(order_generator_publish_outcomes_total{outcome=~\"returned|failed|interrupted|error\"}[1m]))", "legendFormat": "{{outcome}}", "range": true, "refId": "A"}],
+          "title": "Order Generator failed publish outcomes",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+          "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
+          "gridPos": {"h":8,"w":12,"x":12,"y":64},
+          "id": 56,
+          "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "order_generator_generation_multiplier", "legendFormat": "generation multiplier", "range": true, "refId": "A"}],
+          "title": "Order Generator load multiplier",
+          "type": "timeseries"
         }
       ],
       "title": "Load Test",
@@ -1926,6 +2087,30 @@
         "name": "db_outcome",
         "options": [],
         "query": "label_values(db_query_duration_seconds_bucket, outcome)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Compose project",
+        "multi": false,
+        "name": "compose_project",
+        "options": [],
+        "query": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
         "refresh": 1,
         "regex": "",
         "skipUrlSync": false,

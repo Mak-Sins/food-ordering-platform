@@ -13,7 +13,7 @@
 ## 3. Organize the observability dashboard
 
 - [x] 3.1 Add focused Latency, Resources, Database, and Load Test categories while retaining useful existing categories; ensure each latency panel shows P50/P95/P99 and uses selectors or focused panels where labels would otherwise create excessive lines.
-- [ ] 3.2 Add per-container CPU/memory/throttling, JVM/connection-pool, PostgreSQL, generator, and Courier progress views; validate dashboard JSON and verify its PromQL expressions against the local Prometheus targets.
+- [x] 3.2 Add per-container CPU/memory/throttling, JVM/connection-pool, PostgreSQL, generator, and Courier progress views; validate dashboard JSON and verify its PromQL expressions against the local Prometheus targets.
 
 ## 4. Create the focused load-test runner
 
