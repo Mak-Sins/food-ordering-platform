@@ -206,8 +206,9 @@ docker compose -f compose.yaml up -d prometheus
 ```
 
 Use the base Compose file for the restore command; applying the overlay again
-keeps one-second collection enabled. The regular dashboard continues using its
-existing queries until the load-test dashboard panels are added.
+keeps one-second collection enabled. The dashboard's **Load Test** row uses
+the one-minute recording rules when this overlay is active; those panels have
+no data in normal mode.
 
 #### Container and database exporters
 
@@ -238,9 +239,11 @@ To connect the existing Grafana Windows service:
 1. Open <http://localhost:3000>, add a **Prometheus** data source, and set its server URL to `http://127.0.0.1:9090`. Save and test the connection.
 2. In Grafana, open **Dashboards** and choose **Import**. Upload [food-ordering-overview.json](./grafana/dashboards/food-ordering-overview.json), select the Prometheus data source when prompted, and import the dashboard.
 
-The dashboard keeps one overview and organizes panels into four collapsible
-rows: **Drivers**, **Deliveries**, **Performance**, and **Optimization**.
-Service availability remains above the rows.
+The dashboard keeps one overview and organizes panels into nine collapsible
+rows: **Drivers**, **Deliveries**, **Performance**, **Latency**, **Database**,
+**Broker**, **Resources**, **Optimization**, and **Load Test**. Service
+availability remains above the rows. Label selectors keep percentile panels
+focused, and each comparison shows P50/P95/P99.
 
 The Router and both Order Service repositories expose Prometheus metrics through `/actuator/prometheus`. Their targets should be `UP` when running images built from those instrumented service sources. Order-flow panels show data after orders have been processed; the normal Compose stack does not generate orders, so start the `demo` profile when you want continuous sample traffic.
 
