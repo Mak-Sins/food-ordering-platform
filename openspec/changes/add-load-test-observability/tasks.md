@@ -18,7 +18,7 @@
 ## 4. Create the focused load-test runner
 
 - [x] 4.1 Implement a PowerShell runner for one supported multiplier and bounded duration, with dependency checks and a guaranteed reset to 1x; test invalid inputs and verify interruption does not leave the generator at an unintended rate.
-- [ ] 4.2 Collect actual generated/processed throughput, queue deltas, stage latency, resources, database pressure, and Courier progress into a timestamped local summary; test that missing metrics are reported rather than presented as successful results.
+- [x] 4.2 Collect actual generated/processed throughput, queue deltas, stage latency, resources, database pressure, and Courier progress into a timestamped local summary; test that missing metrics are reported rather than presented as successful results.
 - [ ] 4.3 Add optional Grafana start/end annotations using environment-provided credentials and document the no-credentials fallback; verify no credentials are written to repository files.
 
 ## 5. Validate an integrated run

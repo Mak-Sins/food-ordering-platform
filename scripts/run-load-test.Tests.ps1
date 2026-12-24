@@ -71,13 +71,52 @@ Describe "run-load-test reset safety" {
         $waitForRun = { param([int]$Duration) throw "wait should not run" }
         $resetRate = { param([int]$Value) [void]$calls.Add($Value) }
 
-        { Invoke-BoundedLoadTest `
-            -Value 50 `
-            -Duration 60 `
-            -SetRate $setRate `
-            -WaitForRun $waitForRun `
-            -ResetRate $resetRate } | Should Throw
+        $caught = $null
+        try {
+            Invoke-BoundedLoadTest `
+                -Value 50 `
+                -Duration 60 `
+                -SetRate $setRate `
+                -WaitForRun $waitForRun `
+                -ResetRate $resetRate
+        } catch {
+            $caught = $_.Exception.Message
+        }
 
+        $caught | Should Match "generator reset to 1x"
         @($calls) | Should Be @(1, 50, 1)
+    }
+}
+
+Describe "run-load-test summary missing-metric policy" {
+    It "marks missing measurements instead of converting them to zero" {
+        $missing = Convert-MissingMetric -Value $null
+        $missing.status | Should Be "missing"
+        $missing.value | Should BeNullOrEmpty
+        $missing.reason | Should Match "Metric unavailable"
+
+        $present = Convert-MissingMetric -Value 42
+        $present.status | Should Be "ok"
+        $present.value | Should Be 42
+        $present.reason | Should BeNullOrEmpty
+    }
+
+    It "saves a timestamped JSON summary" {
+        $tempDirectory = Join-Path $env:TEMP ("load-test-summary-" + [guid]::NewGuid().ToString("N"))
+        $summary = [ordered]@{
+            schemaVersion = 1
+            selectedMultiplier = 30
+            throughput = [ordered]@{
+                generatorConfirmedOrdersPerSecond = Convert-MissingMetric -Value $null
+            }
+        }
+
+        $path = Save-LoadTestSummary -Summary $summary -Directory $tempDirectory
+        Test-Path $path | Should Be $true
+        $document = Get-Content $path -Raw | ConvertFrom-Json
+        $document.selectedMultiplier | Should Be 30
+        $document.throughput.generatorConfirmedOrdersPerSecond.status | Should Be "missing"
+
+        Remove-Item -Recurse -Force $tempDirectory
     }
 }

@@ -14,6 +14,10 @@ param(
 
     [int]$MaximumDurationSeconds = 3600,
 
+    [string]$SummaryDirectory = "load-test-results",
+
+    [string]$OperatorNote = "",
+
     [switch]$TestMode
 )
 
@@ -115,19 +119,314 @@ function Test-LoadTestDependencies {
     }
 }
 
+function Invoke-PrometheusQuery {
+    param(
+        [Parameter(Mandatory = $true)][string]$PrometheusBaseUrl,
+        [Parameter(Mandatory = $true)][string]$Query,
+        [DateTimeOffset]$Time
+    )
+
+    $uri = "$($PrometheusBaseUrl.TrimEnd('/'))/api/v1/query"
+    $separator = "?"
+    if ($Time) {
+        $uri += "?query=$([uri]::EscapeDataString($Query))&time=$($Time.ToUnixTimeSeconds())"
+    } else {
+        $uri += "?query=$([uri]::EscapeDataString($Query))"
+    }
+
+    try {
+        $response = Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec 15
+    } catch {
+        return [ordered]@{
+            status = "missing"
+            reason = "Prometheus query failed: $($_.Exception.Message)"
+            series = @()
+        }
+    }
+
+    if ($null -eq $response -or $response.status -ne "success") {
+        return [ordered]@{
+            status = "missing"
+            reason = "Prometheus returned no successful result."
+            series = @()
+        }
+    }
+
+    return [ordered]@{
+        status = "ok"
+        reason = $null
+        series = @($response.data.result)
+    }
+}
+
+function Get-PrometheusSumValue {
+    param(
+        [Parameter(Mandatory = $true)][string]$PrometheusBaseUrl,
+        [Parameter(Mandatory = $true)][string]$Query,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$Time
+    )
+
+    $result = Invoke-PrometheusQuery -PrometheusBaseUrl $PrometheusBaseUrl -Query $Query -Time $Time
+    if ($result.status -ne "ok" -or $result.series.Count -eq 0) {
+        return $null
+    }
+
+    $sum = 0.0
+    $found = $false
+    foreach ($series in $result.series) {
+        if ($null -ne $series.value -and $series.value.Count -ge 2) {
+            $value = 0.0
+            if ([double]::TryParse([string]$series.value[1], [ref]$value)) {
+                $sum += $value
+                $found = $true
+            }
+        }
+    }
+
+    if (-not $found) {
+        return $null
+    }
+    return $sum
+}
+
+function Get-PrometheusCounterDelta {
+    param(
+        [Parameter(Mandatory = $true)][string]$PrometheusBaseUrl,
+        [Parameter(Mandatory = $true)][string]$Query,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartTime,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$EndTime
+    )
+
+    $start = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query $Query -Time $StartTime
+    $end = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query $Query -Time $EndTime
+    if ($null -eq $start -or $null -eq $end) {
+        return $null
+    }
+    $delta = $end - $start
+    if ($delta -lt 0) {
+        return $null
+    }
+    return $delta
+}
+
+function Get-PrometheusRangeMaximum {
+    param(
+        [Parameter(Mandatory = $true)][string]$PrometheusBaseUrl,
+        [Parameter(Mandatory = $true)][string]$Query,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartTime,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$EndTime
+    )
+
+    $uri = "$($PrometheusBaseUrl.TrimEnd('/'))/api/v1/query_range" +
+        "?query=$([uri]::EscapeDataString($Query))" +
+        "&start=$($StartTime.ToUnixTimeSeconds())" +
+        "&end=$($EndTime.ToUnixTimeSeconds())" +
+        "&step=1"
+
+    try {
+        $response = Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec 20
+    } catch {
+        return $null
+    }
+    if ($null -eq $response -or $response.status -ne "success") {
+        return $null
+    }
+
+    $maximum = $null
+    foreach ($series in @($response.data.result)) {
+        foreach ($point in @($series.values)) {
+            $value = 0.0
+            if ($point.Count -ge 2 -and [double]::TryParse([string]$point[1], [ref]$value)) {
+                if ($null -eq $maximum -or $value -gt $maximum) {
+                    $maximum = $value
+                }
+            }
+        }
+    }
+    return $maximum
+}
+
+function Convert-MissingMetric {
+    param(
+        [AllowNull()][object]$Value,
+        [string]$Reason = "Metric unavailable or no samples in the run window."
+    )
+
+    if ($null -eq $Value) {
+        return [ordered]@{
+            status = "missing"
+            value = $null
+            reason = $Reason
+        }
+    }
+    return [ordered]@{
+        status = "ok"
+        value = [double]$Value
+        reason = $null
+    }
+}
+
+function New-LoadTestSummary {
+    param(
+        [Parameter(Mandatory = $true)][string]$PrometheusBaseUrl,
+        [Parameter(Mandatory = $true)][int]$Multiplier,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartTime,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$EndTime,
+        [string]$OperatorNote = ""
+    )
+
+    $duration = [Math]::Max(0, [int][Math]::Ceiling(($EndTime - $StartTime).TotalSeconds))
+    $generatorPublished = Get-PrometheusCounterDelta `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query "order_generator_published_orders_total" `
+        -StartTime $StartTime -EndTime $EndTime
+    $generatorAttempts = Get-PrometheusCounterDelta `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query "order_generator_publish_attempts_total" `
+        -StartTime $StartTime -EndTime $EndTime
+    $deliveriesCompleted = Get-PrometheusCounterDelta `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query "deliveries_completed_total" `
+        -StartTime $StartTime -EndTime $EndTime
+
+    $queueReadyStart = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query 'sum(rabbitmq_detailed_queue_messages_ready)' -Time $StartTime
+    $queueReadyEnd = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query 'sum(rabbitmq_detailed_queue_messages_ready)' -Time $EndTime
+    $queueUnackedStart = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query 'sum(rabbitmq_detailed_queue_messages_unacknowledged)' -Time $StartTime
+    $queueUnackedEnd = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query 'sum(rabbitmq_detailed_queue_messages_unacknowledged)' -Time $EndTime
+
+    $queueReadyDelta = $null
+    $queueUnackedDelta = $null
+    if ($null -ne $queueReadyStart -and $null -ne $queueReadyEnd) { $queueReadyDelta = $queueReadyEnd - $queueReadyStart }
+    if ($null -ne $queueUnackedStart -and $null -ne $queueUnackedEnd) { $queueUnackedDelta = $queueUnackedEnd - $queueUnackedStart }
+
+    $latencyMetrics = [ordered]@{}
+    $latencyQueries = [ordered]@{
+        physicalDeliveryP95 = 'histogram_quantile(0.95, sum by (le) (rate(delivery_duration_seconds_bucket[1m])))'
+        physicalDeliveryP99 = 'histogram_quantile(0.99, sum by (le) (rate(delivery_duration_seconds_bucket[1m])))'
+        waitingP95 = 'histogram_quantile(0.95, sum by (le) (rate(delivery_waiting_time_seconds_bucket[1m])))'
+        waitingP99 = 'histogram_quantile(0.99, sum by (le) (rate(delivery_waiting_time_seconds_bucket[1m])))'
+        driverSelectionP95 = 'histogram_quantile(0.95, sum by (le) (rate(driver_selection_duration_seconds_bucket[1m])))'
+        driverSelectionP99 = 'histogram_quantile(0.99, sum by (le) (rate(driver_selection_duration_seconds_bucket[1m])))'
+        assignmentP95 = 'histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket[1m])))'
+        assignmentP99 = 'histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket[1m])))'
+        dbQueryP95 = 'histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket[1m])))'
+        dbQueryP99 = 'histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket[1m])))'
+    }
+    foreach ($entry in $latencyQueries.GetEnumerator()) {
+        $value = Get-PrometheusSumValue -PrometheusBaseUrl $PrometheusBaseUrl -Query $entry.Value -Time $EndTime
+        $latencyMetrics[$entry.Key] = Convert-MissingMetric -Value $value
+    }
+
+    $cpuMaximum = Get-PrometheusRangeMaximum `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query 'max(docker_container_cpu_usage_percent)' `
+        -StartTime $StartTime -EndTime $EndTime
+    $memoryMaximum = Get-PrometheusRangeMaximum `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query 'max(docker_container_mem_usage)' `
+        -StartTime $StartTime -EndTime $EndTime
+    $throttlingMaximum = Get-PrometheusRangeMaximum `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query '100 * sum by (com_docker_compose_service) (rate(docker_container_cpu_throttling_throttled_periods[5m])) / clamp_min(sum by (com_docker_compose_service) (rate(docker_container_cpu_throttling_periods[5m])), 1e-9)' `
+        -StartTime $StartTime -EndTime $EndTime
+
+    $databaseCallRate = Get-PrometheusSumValue `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query 'sum(rate(pg_stat_statements_calls_total[5m]))' `
+        -Time $EndTime
+    $lockWaiters = Get-PrometheusSumValue `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query 'sum(pg_lock_waits_waiting)' `
+        -Time $EndTime
+    $courierProgressTimestamp = Get-PrometheusSumValue `
+        -PrometheusBaseUrl $PrometheusBaseUrl `
+        -Query 'courier_simulator_last_progress_timestamp_seconds' `
+        -Time $EndTime
+    $courierSecondsSinceProgress = $null
+    if ($null -ne $courierProgressTimestamp -and $courierProgressTimestamp -gt 0) {
+        $courierSecondsSinceProgress = [Math]::Max(0, ($EndTime.ToUnixTimeSeconds() - $courierProgressTimestamp))
+    }
+
+    $generatedRate = $null
+    $processedRate = $null
+    if ($null -ne $generatorPublished -and $duration -gt 0) { $generatedRate = $generatorPublished / $duration }
+    if ($null -ne $deliveriesCompleted -and $duration -gt 0) { $processedRate = $deliveriesCompleted / $duration }
+
+    return [ordered]@{
+        schemaVersion = 1
+        startedAtUtc = $StartTime.ToString("o")
+        endedAtUtc = $EndTime.ToString("o")
+        durationSeconds = $duration
+        selectedMultiplier = $Multiplier
+        operatorNote = $OperatorNote
+        resetMultiplier = 1
+        throughput = [ordered]@{
+            generatorPublishedOrders = Convert-MissingMetric -Value $generatorPublished
+            generatorPublishAttempts = Convert-MissingMetric -Value $generatorAttempts
+            generatorConfirmedOrdersPerSecond = Convert-MissingMetric -Value $generatedRate
+            completedDeliveries = Convert-MissingMetric -Value $deliveriesCompleted
+            completedDeliveriesPerSecond = Convert-MissingMetric -Value $processedRate
+        }
+        queues = [ordered]@{
+            readyStart = Convert-MissingMetric -Value $queueReadyStart
+            readyEnd = Convert-MissingMetric -Value $queueReadyEnd
+            readyDelta = Convert-MissingMetric -Value $queueReadyDelta
+            unacknowledgedStart = Convert-MissingMetric -Value $queueUnackedStart
+            unacknowledgedEnd = Convert-MissingMetric -Value $queueUnackedEnd
+            unacknowledgedDelta = Convert-MissingMetric -Value $queueUnackedDelta
+        }
+        stageLatencySeconds = $latencyMetrics
+        resources = [ordered]@{
+            maxContainerCpuPercent = Convert-MissingMetric -Value $cpuMaximum
+            maxContainerMemoryBytes = Convert-MissingMetric -Value $memoryMaximum
+            maxContainerCpuThrottlePercent = Convert-MissingMetric -Value $throttlingMaximum
+        }
+        database = [ordered]@{
+            statementCallsPerSecond = Convert-MissingMetric -Value $databaseCallRate
+            lockWaiters = Convert-MissingMetric -Value $lockWaiters
+        }
+        courier = [ordered]@{
+            lastProgressTimestampUnix = Convert-MissingMetric -Value $courierProgressTimestamp
+            secondsSinceProgressAtEnd = Convert-MissingMetric -Value $courierSecondsSinceProgress
+        }
+        missingMetricPolicy = "Missing measurements remain explicit and are never converted to successful zero values."
+    }
+}
+
+function Save-LoadTestSummary {
+    param(
+        [Parameter(Mandatory = $true)][object]$Summary,
+        [Parameter(Mandatory = $true)][string]$Directory
+    )
+
+    $resolvedDirectory = if ([System.IO.Path]::IsPathRooted($Directory)) {
+        $Directory
+    } else {
+        Join-Path (Get-Location) $Directory
+    }
+    New-Item -ItemType Directory -Path $resolvedDirectory -Force | Out-Null
+    $timestamp = ([DateTimeOffset]::UtcNow).ToString("yyyyMMddTHHmmssfffffff'Z'")
+    $path = Join-Path $resolvedDirectory "load-test-$timestamp.json"
+    $Summary | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding UTF8
+    return $path
+}
+
 function Invoke-BoundedLoadTest {
     param(
         [Parameter(Mandatory = $true)][int]$Value,
         [Parameter(Mandatory = $true)][int]$Duration,
         [Parameter(Mandatory = $true)][scriptblock]$SetRate,
         [Parameter(Mandatory = $true)][scriptblock]$WaitForRun,
-        [Parameter(Mandatory = $true)][scriptblock]$ResetRate
+        [Parameter(Mandatory = $true)][scriptblock]$ResetRate,
+        [scriptblock]$CollectSummary,
+        [scriptblock]$SaveSummary
     )
 
     $startedAt = [DateTimeOffset]::UtcNow
     $completedAt = $null
     $interrupted = $false
     $errorMessage = $null
+    $summaryPath = $null
 
     try {
         & $SetRate 1
@@ -145,6 +444,14 @@ function Invoke-BoundedLoadTest {
             throw "Load test could not reset the generator to 1x: $($_.Exception.Message)"
         }
         $completedAt = [DateTimeOffset]::UtcNow
+        if ($null -ne $CollectSummary -and $null -ne $SaveSummary) {
+            try {
+                $summary = & $CollectSummary $startedAt $completedAt
+                $summaryPath = & $SaveSummary $summary
+            } catch {
+                Write-Warning "Run summary could not be collected or saved: $($_.Exception.Message)"
+            }
+        }
     }
 
     if ($null -ne $errorMessage) {
@@ -160,6 +467,7 @@ function Invoke-BoundedLoadTest {
         startedAtUtc = $startedAt.ToString("o")
         endedAtUtc = $completedAt.ToString("o")
         resetMultiplier = 1
+        summaryPath = $summaryPath
     }
 }
 
@@ -218,13 +526,28 @@ if (-not $TestMode) {
         param([int]$Value)
         Invoke-GeneratorRateRequest -BaseUrl $GeneratorUrl -Value $Value
     }
+    $collectSummary = {
+        param([DateTimeOffset]$StartTime, [DateTimeOffset]$EndTime)
+        New-LoadTestSummary `
+            -PrometheusBaseUrl $PrometheusUrl `
+            -Multiplier $Multiplier `
+            -StartTime $StartTime `
+            -EndTime $EndTime `
+            -OperatorNote $OperatorNote
+    }
+    $saveSummary = {
+        param([object]$Summary)
+        Save-LoadTestSummary -Summary $Summary -Directory $SummaryDirectory
+    }
 
     $result = Invoke-BoundedLoadTest `
         -Value $Multiplier `
         -Duration $DurationSeconds `
         -SetRate $setRate `
         -WaitForRun $waitForRun `
-        -ResetRate $resetRate
+        -ResetRate $resetRate `
+        -CollectSummary $collectSummary `
+        -SaveSummary $saveSummary
 
     $result | ConvertTo-Json -Depth 4
 }

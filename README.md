@@ -141,6 +141,11 @@ and the generator metrics endpoint. It sets 1x before the run, applies the
 selected multiplier once, waits for the bounded duration, and resets to 1x in
 a `finally` path. A normal exit or interruption leaves the generator at 1x.
 It does not alter or delete databases, queues, or Prometheus data.
+Each run saves a timestamped JSON summary under `load-test-results/` containing
+the selected multiplier, timestamps, actual generator and delivery throughput,
+queue start/end/delta values, stage P95/P99 latency, resource maxima, database
+pressure, and Courier progress. Missing metrics are recorded explicitly as
+`missing`; they are never presented as successful zero measurements.
 
 Run the focused parameter and reset-safety tests with Pester:
 
