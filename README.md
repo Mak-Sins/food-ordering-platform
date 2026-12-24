@@ -147,6 +147,22 @@ queue start/end/delta values, stage P95/P99 latency, resource maxima, database
 pressure, and Courier progress. Missing metrics are recorded explicitly as
 `missing`; they are never presented as successful zero measurements.
 
+Grafana annotations are optional. Set environment variables before running the
+script; no credentials are written to repository files or the JSON summary:
+
+```powershell
+$env:GRAFANA_URL="http://127.0.0.1:3000"
+$env:GRAFANA_SERVICE_ACCOUNT_TOKEN="grafana-service-account-token"
+
+# Start/end annotations use "load-test" and "<multiplier>x" tags.
+powershell -NoProfile -File .\scripts\run-load-test.ps1 -Multiplier 30 -DurationSeconds 300
+```
+
+Alternatively configure basic credentials with `GRAFANA_USERNAME` and
+`GRAFANA_PASSWORD`. If URL or credentials are absent, or Grafana is unavailable,
+the runner still saves the local summary and reports `not-configured` or
+`failed` in `grafanaAnnotations`.
+
 Run the focused parameter and reset-safety tests with Pester:
 
 ```powershell

@@ -120,3 +120,60 @@ Describe "run-load-test summary missing-metric policy" {
         Remove-Item -Recurse -Force $tempDirectory
     }
 }
+
+Describe "run-load-test Grafana annotation fallback" {
+    It "reports no Grafana annotation when credentials are absent" {
+        $environmentNames = @(
+            "GRAFANA_URL",
+            "GRAFANA_SERVICE_ACCOUNT_TOKEN",
+            "GRAFANA_USERNAME",
+            "GRAFANA_PASSWORD"
+        )
+        $saved = @{}
+        foreach ($name in $environmentNames) {
+            $saved[$name] = [Environment]::GetEnvironmentVariable($name)
+            [Environment]::SetEnvironmentVariable($name, $null)
+        }
+
+        try {
+            $status = Get-GrafanaAnnotationStatus `
+                -Multiplier 30 `
+                -StartTime ([DateTimeOffset]::UtcNow) `
+                -EndTime ([DateTimeOffset]::UtcNow)
+
+            $status.status | Should Be "not-configured"
+            $status.reason | Should Match "GRAFANA_URL"
+        } finally {
+            foreach ($name in $environmentNames) {
+                [Environment]::SetEnvironmentVariable($name, $saved[$name])
+            }
+        }
+    }
+
+    It "reports credential fallback without exposing credentials" {
+        $savedUrl = [Environment]::GetEnvironmentVariable("GRAFANA_URL")
+        $savedToken = [Environment]::GetEnvironmentVariable("GRAFANA_SERVICE_ACCOUNT_TOKEN")
+        $savedUsername = [Environment]::GetEnvironmentVariable("GRAFANA_USERNAME")
+        $savedPassword = [Environment]::GetEnvironmentVariable("GRAFANA_PASSWORD")
+
+        [Environment]::SetEnvironmentVariable("GRAFANA_URL", "http://127.0.0.1:3000")
+        [Environment]::SetEnvironmentVariable("GRAFANA_SERVICE_ACCOUNT_TOKEN", $null)
+        [Environment]::SetEnvironmentVariable("GRAFANA_USERNAME", $null)
+        [Environment]::SetEnvironmentVariable("GRAFANA_PASSWORD", $null)
+
+        try {
+            $status = Get-GrafanaAnnotationStatus `
+                -Multiplier 40 `
+                -StartTime ([DateTimeOffset]::UtcNow) `
+                -EndTime ([DateTimeOffset]::UtcNow)
+
+            $status.status | Should Be "not-configured"
+            $status.reason | Should Match "credentials"
+        } finally {
+            [Environment]::SetEnvironmentVariable("GRAFANA_URL", $savedUrl)
+            [Environment]::SetEnvironmentVariable("GRAFANA_SERVICE_ACCOUNT_TOKEN", $savedToken)
+            [Environment]::SetEnvironmentVariable("GRAFANA_USERNAME", $savedUsername)
+            [Environment]::SetEnvironmentVariable("GRAFANA_PASSWORD", $savedPassword)
+        }
+    }
+}

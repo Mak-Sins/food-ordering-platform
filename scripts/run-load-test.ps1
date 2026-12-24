@@ -411,6 +411,108 @@ function Save-LoadTestSummary {
     return $path
 }
 
+function Add-GrafanaLoadTestAnnotation {
+    param(
+        [Parameter(Mandatory = $true)][string]$Url,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$Time,
+        [Parameter(Mandatory = $true)][string]$Text,
+        [Parameter(Mandatory = $true)][string]$TagsJson,
+        [string]$Token,
+        [string]$Username,
+        [string]$Password
+    )
+
+    $body = @{
+        time = $Time.ToUnixTimeMilliseconds()
+        timeEnd = $Time.ToUnixTimeMilliseconds()
+        text = $Text
+        tags = @($TagsJson.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    }
+
+    $headers = @{ Accept = "application/json" }
+    $parameters = @{
+        Method = "Post"
+        Uri = "$($Url.TrimEnd('/'))/api/annotations"
+        ContentType = "application/json"
+        Body = ($body | ConvertTo-Json -Compress)
+        Headers = $headers
+        TimeoutSec = 10
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($Token)) {
+        $parameters.Headers["Authorization"] = "Bearer $Token"
+    } elseif (-not [string]::IsNullOrWhiteSpace($Username) -and
+            -not [string]::IsNullOrWhiteSpace($Password)) {
+        $parameters.Credential = [System.Management.Automation.PSCredential]::new(
+            $Username,
+            (ConvertTo-SecureString $Password -AsPlainText -Force)
+        )
+    } else {
+        throw "Grafana credentials are not configured."
+    }
+
+    $response = Invoke-RestMethod @parameters
+    if ($null -eq $response -or
+        ($null -eq $response.id -and [string]::IsNullOrWhiteSpace([string]$response.message))) {
+        throw "Grafana rejected the annotation request."
+    }
+    return $response
+}
+
+function Get-GrafanaAnnotationStatus {
+    param(
+        [Parameter(Mandatory = $true)][int]$Multiplier,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartTime,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$EndTime,
+        [string]$OperatorNote = ""
+    )
+
+    $grafanaUrl = [Environment]::GetEnvironmentVariable("GRAFANA_URL")
+    $grafanaToken = [Environment]::GetEnvironmentVariable("GRAFANA_SERVICE_ACCOUNT_TOKEN")
+    $grafanaUsername = [Environment]::GetEnvironmentVariable("GRAFANA_USERNAME")
+    $grafanaPassword = [Environment]::GetEnvironmentVariable("GRAFANA_PASSWORD")
+
+    if ([string]::IsNullOrWhiteSpace($grafanaUrl)) {
+        return [ordered]@{
+            status = "not-configured"
+            reason = "GRAFANA_URL is not configured."
+        }
+    }
+
+    $hasToken = -not [string]::IsNullOrWhiteSpace($grafanaToken)
+    $hasBasic = -not [string]::IsNullOrWhiteSpace($grafanaUsername) -and
+        -not [string]::IsNullOrWhiteSpace($grafanaPassword)
+    if (-not $hasToken -and -not $hasBasic) {
+        return [ordered]@{
+            status = "not-configured"
+            reason = "Grafana credentials are not configured."
+        }
+    }
+
+    $note = if ([string]::IsNullOrWhiteSpace($OperatorNote)) { "" } else { " Note: $OperatorNote" }
+    $startText = "Load test started: ${Multiplier}x.$note"
+    $endText = "Load test ended: ${Multiplier}x.$note"
+
+    try {
+        Add-GrafanaLoadTestAnnotation `
+            -Url $grafanaUrl -Time $StartTime -Text $startText -TagsJson "load-test,$($Multiplier)x" `
+            -Token $grafanaToken -Username $grafanaUsername -Password $grafanaPassword
+        Add-GrafanaLoadTestAnnotation `
+            -Url $grafanaUrl -Time $EndTime -Text $endText -TagsJson "load-test,$($Multiplier)x" `
+            -Token $grafanaToken -Username $grafanaUsername -Password $grafanaPassword
+    } catch {
+        return [ordered]@{
+            status = "failed"
+            reason = $_.Exception.Message
+        }
+    }
+
+    return [ordered]@{
+        status = "created"
+        reason = $null
+    }
+}
+
 function Invoke-BoundedLoadTest {
     param(
         [Parameter(Mandatory = $true)][int]$Value,
@@ -477,26 +579,11 @@ function Start-BoundedWait {
         [Parameter(Mandatory = $true)][DateTimeOffset]$StartedAt
     )
 
-    $script:Cancelled = $false
-    $cancelHandler = {
-        param($sender, $eventArgs)
-        $eventArgs.Cancel = $true
-        $script:Cancelled = $true
-    }
-    [Console]::CancelKeyPress += $cancelHandler
-
-    try {
-        $deadline = $StartedAt.AddSeconds($Duration)
-        while ([DateTimeOffset]::UtcNow -lt $deadline) {
-            if ($script:Cancelled) {
-                throw [System.OperationCanceledException]::new("Control+C received.")
-            }
-            $remaining = [Math]::Ceiling(($deadline - [DateTimeOffset]::UtcNow).TotalSeconds)
-            Write-Host ("Running {0}x load test; {1} seconds remaining." -f $Multiplier, [Math]::Max(0, $remaining))
-            Start-Sleep -Seconds 1
-        }
-    } finally {
-        [Console]::CancelKeyPress -= $cancelHandler
+    $deadline = $StartedAt.AddSeconds($Duration)
+    while ([DateTimeOffset]::UtcNow -lt $deadline) {
+        $remaining = [Math]::Ceiling(($deadline - [DateTimeOffset]::UtcNow).TotalSeconds)
+        Write-Host ("Running {0}x load test; {1} seconds remaining." -f $Multiplier, [Math]::Max(0, $remaining))
+        Start-Sleep -Seconds 1
     }
 }
 
@@ -528,12 +615,18 @@ if (-not $TestMode) {
     }
     $collectSummary = {
         param([DateTimeOffset]$StartTime, [DateTimeOffset]$EndTime)
-        New-LoadTestSummary `
+        $summary = New-LoadTestSummary `
             -PrometheusBaseUrl $PrometheusUrl `
             -Multiplier $Multiplier `
             -StartTime $StartTime `
             -EndTime $EndTime `
             -OperatorNote $OperatorNote
+        $summary["grafanaAnnotations"] = Get-GrafanaAnnotationStatus `
+            -Multiplier $Multiplier `
+            -StartTime $StartTime `
+            -EndTime $EndTime `
+            -OperatorNote $OperatorNote
+        return $summary
     }
     $saveSummary = {
         param([object]$Summary)
