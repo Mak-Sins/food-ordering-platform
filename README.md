@@ -126,6 +126,28 @@ Stop the generator without stopping the rest of the demo:
 docker compose --profile demo stop order-generator
 ```
 
+#### Focused load-test runner
+
+Use the runner once for one supported multiplier and a bounded duration. The
+default duration is five minutes, with a maximum of one hour:
+
+```powershell
+powershell -NoProfile -File .\scripts\run-load-test.ps1 -Multiplier 30 -DurationSeconds 300
+```
+
+Supported multipliers are `1`, `5`, `10`, `20`, `30`, `40`, and `50`. The
+runner first checks Docker Compose, the required demo services, Prometheus,
+and the generator metrics endpoint. It sets 1x before the run, applies the
+selected multiplier once, waits for the bounded duration, and resets to 1x in
+a `finally` path. A normal exit or interruption leaves the generator at 1x.
+It does not alter or delete databases, queues, or Prometheus data.
+
+Run the focused parameter and reset-safety tests with Pester:
+
+```powershell
+Invoke-Pester -Script .\scripts\run-load-test.Tests.ps1
+```
+
 ### Check readiness and observe orders
 
 RabbitMQ's management UI is at <http://localhost:15672>; sign in with `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`. The host ports are RabbitMQ `5672`, PostgreSQL `${POSTGRES_HOST_PORT}` (default `5433`), Router `8080`, Online Order Service `8081`, In-Store Order Service `8082`, Delivery `8083`, Courier Simulator `8090`, and Order Generator control API `8091` (demo profile only). The application ports are bound to localhost.
