@@ -624,7 +624,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
-              "legendFormat": "p50",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -632,7 +632,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
-              "legendFormat": "p95",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -640,7 +640,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_duration_seconds_bucket[5m])))",
-              "legendFormat": "p99",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
@@ -683,7 +683,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
-              "legendFormat": "p50",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -691,7 +691,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
-              "legendFormat": "p95",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -699,7 +699,7 @@
               "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
               "editorMode": "code",
               "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_waiting_time_seconds_bucket[5m])))",
-              "legendFormat": "p99",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
@@ -728,7 +728,12 @@
             },
             "overrides": []
           },
-          "gridPos": {"h":8,"w":24,"x":0,"y":16},
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
           "id": 4,
           "options": {
             "legend": {
@@ -742,8 +747,42 @@
               "sort": "none"
             }
           },
-          "targets": [{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.50, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=~\"$order_type\"}[5m])))","legendFormat":"p50","range":true,"refId":"A"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.95, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=~\"$order_type\"}[5m])))","legendFormat":"p95","range":true,"refId":"B"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.99, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=~\"$order_type\"}[5m])))","legendFormat":"p99","range":true,"refId":"C"}],
-          "title": "Router-to-order-service latency (P50/P95/P99)",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"online\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"online\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"online\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Router-to-order-service latency / Online (P50/P95/P99)",
           "type": "timeseries"
         },
         {
@@ -753,7 +792,9 @@
           },
           "fieldConfig": {
             "defaults": {
-              "color": {"mode": "palette-classic"},
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "drawStyle": "line",
                 "fillOpacity": 10,
@@ -765,7 +806,90 @@
             },
             "overrides": []
           },
-          "gridPos": {"h":8,"w":24,"x":0,"y":24},
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 24
+          },
+          "id": 57,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"in_store\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"in_store\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(food_order_delivery_duration_seconds_bucket{order_type=\"in_store\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Router-to-order-service latency / In-store (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
           "id": 18,
           "options": {
             "legend": {
@@ -774,10 +898,47 @@
               "placement": "bottom",
               "showLegend": true
             },
-            "tooltip": {"mode": "single", "sort": "none"}
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
           },
-          "targets": [{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.50, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=~\"$selection_outcome\"}[5m])))","legendFormat":"p50","range":true,"refId":"A"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.95, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=~\"$selection_outcome\"}[5m])))","legendFormat":"p95","range":true,"refId":"B"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.99, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=~\"$selection_outcome\"}[5m])))","legendFormat":"p99","range":true,"refId":"C"}],
-          "title": "Driver selection latency (P50/P95/P99)",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"selected\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"selected\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"selected\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Driver selection / selected (P50/P95/P99)",
           "type": "timeseries"
         },
         {
@@ -787,7 +948,9 @@
           },
           "fieldConfig": {
             "defaults": {
-              "color": {"mode": "palette-classic"},
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "drawStyle": "line",
                 "fillOpacity": 10,
@@ -799,7 +962,168 @@
             },
             "overrides": []
           },
-          "gridPos": {"h":8,"w":24,"x":0,"y":32},
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 40
+          },
+          "id": 58,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Driver selection / no available driver (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 48
+          },
+          "id": 59,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(driver_selection_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Driver selection / error (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 56
+          },
           "id": 19,
           "options": {
             "legend": {
@@ -808,10 +1132,281 @@
               "placement": "bottom",
               "showLegend": true
             },
-            "tooltip": {"mode": "single", "sort": "none"}
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
           },
-          "targets": [{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.50, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=~\"$assignment_outcome\"}[5m])))","legendFormat":"p50","range":true,"refId":"A"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=~\"$assignment_outcome\"}[5m])))","legendFormat":"p95","range":true,"refId":"B"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=~\"$assignment_outcome\"}[5m])))","legendFormat":"p99","range":true,"refId":"C"}],
-          "title": "Assignment latency (P50/P95/P99)",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"assigned\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"assigned\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"assigned\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / assigned (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 64
+          },
+          "id": 60,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_pending_delivery\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_pending_delivery\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_pending_delivery\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / no pending delivery (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 72
+          },
+          "id": 61,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"no_available_driver\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / no available driver (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 80
+          },
+          "id": 62,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(delivery_assignment_duration_seconds_bucket{outcome=\"error\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / error (P50/P95/P99)",
           "type": "timeseries"
         }
       ],
@@ -830,7 +1425,9 @@
           },
           "fieldConfig": {
             "defaults": {
-              "color": {"mode": "palette-classic"},
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "drawStyle": "line",
                 "fillOpacity": 10,
@@ -842,7 +1439,12 @@
             },
             "overrides": []
           },
-          "gridPos": {"h":8,"w":24,"x":0,"y":0},
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
           "id": 20,
           "options": {
             "legend": {
@@ -851,16 +1453,365 @@
               "placement": "bottom",
               "showLegend": true
             },
-            "tooltip": {"mode": "single", "sort": "none"}
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
           },
-          "targets": [{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p50","range":true,"refId":"A"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p95","range":true,"refId":"B"},{"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"editorMode":"code","expr":"histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}[5m])))","legendFormat":"p99","range":true,"refId":"C"}],
-          "title": "Database query latency (P50/P95/P99)",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_pending_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_pending_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_pending_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Find pending delivery / success (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 8
+          },
+          "id": 63,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_available_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_available_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"find_available_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Find available driver / success (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
+          "id": 64,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_driver\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assign driver / success (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 24
+          },
+          "id": 65,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"assign_delivery\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assign delivery / success (P50/P95/P99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "id": 66,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"insert_dispatch\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"insert_dispatch\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(db_query_duration_seconds_bucket{operation=\"insert_dispatch\",outcome=\"success\"}[5m])))",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Insert dispatch / success (P50/P95/P99)",
           "type": "timeseries"
         },
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":0,"y":8},
+          "gridPos": {"h":8,"w":12,"x":0,"y":40},
           "id": 49,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname, state) (pg_stat_activity_count{datname=~\"delivery|in_store_orders|online_orders\"})", "legendFormat": "{{datname}} / {{state}}", "range": true, "refId": "A"}],
@@ -870,7 +1821,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":12,"y":8},
+          "gridPos": {"h":8,"w":12,"x":12,"y":40},
           "id": 50,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_calls_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
@@ -880,7 +1831,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "s"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":0,"y":16},
+          "gridPos": {"h":8,"w":12,"x":0,"y":48},
           "id": 51,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_seconds_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
@@ -890,7 +1841,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":12,"y":16},
+          "gridPos": {"h":8,"w":12,"x":12,"y":48},
           "id": 52,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "pg_lock_waits_waiting{datname=~\"delivery|in_store_orders|online_orders\"}", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
@@ -1410,7 +2361,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_duration_seconds:p50_1m",
-              "legendFormat": "p50",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1421,7 +2372,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_duration_seconds:p95_1m",
-              "legendFormat": "p95",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1432,7 +2383,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_duration_seconds:p99_1m",
-              "legendFormat": "p99",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
@@ -1489,7 +2440,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_waiting_time_seconds:p50_1m",
-              "legendFormat": "p50",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1500,7 +2451,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_waiting_time_seconds:p95_1m",
-              "legendFormat": "p95",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1511,7 +2462,7 @@
               },
               "editorMode": "code",
               "expr": "delivery_waiting_time_seconds:p99_1m",
-              "legendFormat": "p99",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
@@ -1567,8 +2518,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "food_order_delivery_duration_seconds:p50_1m{order_type=~\"$order_type\"}",
-              "legendFormat": "p50",
+              "expr": "food_order_delivery_duration_seconds:p50_1m{order_type=\"online\"}",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1578,8 +2529,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "food_order_delivery_duration_seconds:p95_1m{order_type=~\"$order_type\"}",
-              "legendFormat": "p95",
+              "expr": "food_order_delivery_duration_seconds:p95_1m{order_type=\"online\"}",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1589,15 +2540,15 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "food_order_delivery_duration_seconds:p99_1m{order_type=~\"$order_type\"}",
-              "legendFormat": "p99",
+              "expr": "food_order_delivery_duration_seconds:p99_1m{order_type=\"online\"}",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
           ],
-          "title": "Order service delivery latency (P50/P95/P99, 1m)",
+          "title": "Order service delivery latency / Online (P50/P95/P99, 1m)",
           "type": "timeseries",
-          "description": "Uses the load-test Prometheus 60-second recording rules; data appears after about one minute of samples."
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
         },
         {
           "datasource": {
@@ -1626,7 +2577,7 @@
             "x": 0,
             "y": 24
           },
-          "id": 37,
+          "id": 67,
           "options": {
             "legend": {
               "calcs": [],
@@ -1646,8 +2597,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "driver_selection_duration_seconds:p50_1m{outcome=~\"$selection_outcome\"}",
-              "legendFormat": "p50",
+              "expr": "food_order_delivery_duration_seconds:p50_1m{order_type=\"in_store\"}",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1657,8 +2608,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "driver_selection_duration_seconds:p95_1m{outcome=~\"$selection_outcome\"}",
-              "legendFormat": "p95",
+              "expr": "food_order_delivery_duration_seconds:p95_1m{order_type=\"in_store\"}",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1668,15 +2619,15 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "driver_selection_duration_seconds:p99_1m{outcome=~\"$selection_outcome\"}",
-              "legendFormat": "p99",
+              "expr": "food_order_delivery_duration_seconds:p99_1m{order_type=\"in_store\"}",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
           ],
-          "title": "Driver selection latency (P50/P95/P99, 1m)",
+          "title": "Order service delivery latency / In-store (P50/P95/P99, 1m)",
           "type": "timeseries",
-          "description": "Uses the load-test Prometheus 60-second recording rules; data appears after about one minute of samples."
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
         },
         {
           "datasource": {
@@ -1705,7 +2656,7 @@
             "x": 0,
             "y": 32
           },
-          "id": 38,
+          "id": 37,
           "options": {
             "legend": {
               "calcs": [],
@@ -1725,8 +2676,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "delivery_assignment_duration_seconds:p50_1m{outcome=~\"$assignment_outcome\"}",
-              "legendFormat": "p50",
+              "expr": "driver_selection_duration_seconds:p50_1m{outcome=\"selected\"}",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1736,8 +2687,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "delivery_assignment_duration_seconds:p95_1m{outcome=~\"$assignment_outcome\"}",
-              "legendFormat": "p95",
+              "expr": "driver_selection_duration_seconds:p95_1m{outcome=\"selected\"}",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1747,15 +2698,15 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "delivery_assignment_duration_seconds:p99_1m{outcome=~\"$assignment_outcome\"}",
-              "legendFormat": "p99",
+              "expr": "driver_selection_duration_seconds:p99_1m{outcome=\"selected\"}",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
           ],
-          "title": "Assignment latency (P50/P95/P99, 1m)",
+          "title": "Driver selection / selected (P50/P95/P99, 1m)",
           "type": "timeseries",
-          "description": "Uses the load-test Prometheus 60-second recording rules; data appears after about one minute of samples."
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
         },
         {
           "datasource": {
@@ -1784,7 +2735,7 @@
             "x": 0,
             "y": 40
           },
-          "id": 39,
+          "id": 68,
           "options": {
             "legend": {
               "calcs": [],
@@ -1804,8 +2755,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "db_query_duration_seconds:p50_1m{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}",
-              "legendFormat": "p50",
+              "expr": "driver_selection_duration_seconds:p50_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1815,8 +2766,8 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "db_query_duration_seconds:p95_1m{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}",
-              "legendFormat": "p95",
+              "expr": "driver_selection_duration_seconds:p95_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1826,15 +2777,15 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "db_query_duration_seconds:p99_1m{operation=~\"$db_operation\",outcome=~\"$db_outcome\"}",
-              "legendFormat": "p99",
+              "expr": "driver_selection_duration_seconds:p99_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
           ],
-          "title": "Database query latency (P50/P95/P99, 1m)",
+          "title": "Driver selection / no available driver (P50/P95/P99, 1m)",
           "type": "timeseries",
-          "description": "Uses the load-test Prometheus 60-second recording rules; data appears after about one minute of samples."
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
         },
         {
           "datasource": {
@@ -1863,6 +2814,796 @@
             "x": 0,
             "y": 48
           },
+          "id": 69,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "driver_selection_duration_seconds:p50_1m{outcome=\"error\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "driver_selection_duration_seconds:p95_1m{outcome=\"error\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "driver_selection_duration_seconds:p99_1m{outcome=\"error\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Driver selection / error (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 56
+          },
+          "id": 38,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p50_1m{outcome=\"assigned\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p95_1m{outcome=\"assigned\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p99_1m{outcome=\"assigned\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / assigned (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 64
+          },
+          "id": 70,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p50_1m{outcome=\"no_pending_delivery\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p95_1m{outcome=\"no_pending_delivery\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p99_1m{outcome=\"no_pending_delivery\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / no pending delivery (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 72
+          },
+          "id": 71,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p50_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p95_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p99_1m{outcome=\"no_available_driver\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / no available driver (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 80
+          },
+          "id": 72,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p50_1m{outcome=\"error\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p95_1m{outcome=\"error\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "delivery_assignment_duration_seconds:p99_1m{outcome=\"error\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assignment / error (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 88
+          },
+          "id": 39,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p50_1m{operation=\"find_pending_delivery\",outcome=\"success\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p95_1m{operation=\"find_pending_delivery\",outcome=\"success\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p99_1m{operation=\"find_pending_delivery\",outcome=\"success\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Find pending delivery / success (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 96
+          },
+          "id": 73,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p50_1m{operation=\"find_available_driver\",outcome=\"success\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p95_1m{operation=\"find_available_driver\",outcome=\"success\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p99_1m{operation=\"find_available_driver\",outcome=\"success\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Find available driver / success (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 104
+          },
+          "id": 74,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p50_1m{operation=\"assign_driver\",outcome=\"success\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p95_1m{operation=\"assign_driver\",outcome=\"success\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p99_1m{operation=\"assign_driver\",outcome=\"success\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assign driver / success (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 112
+          },
+          "id": 75,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p50_1m{operation=\"assign_delivery\",outcome=\"success\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p95_1m{operation=\"assign_delivery\",outcome=\"success\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p99_1m{operation=\"assign_delivery\",outcome=\"success\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Assign delivery / success (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 120
+          },
+          "id": 76,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p50_1m{operation=\"insert_dispatch\",outcome=\"success\"}",
+              "legendFormat": "P50",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p95_1m{operation=\"insert_dispatch\",outcome=\"success\"}",
+              "legendFormat": "P95",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "db_query_duration_seconds:p99_1m{operation=\"insert_dispatch\",outcome=\"success\"}",
+              "legendFormat": "P99",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Insert dispatch / success (P50/P95/P99, 1m)",
+          "type": "timeseries",
+          "description": "Uses one-minute load-test recording rules; data appears after about one minute of samples."
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "showPoints": "never"
+              },
+              "mappings": [],
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 128
+          },
           "id": 40,
           "options": {
             "legend": {
@@ -1884,7 +3625,7 @@
               },
               "editorMode": "code",
               "expr": "order_generator_publish_duration_seconds:p50_1m",
-              "legendFormat": "p50",
+              "legendFormat": "P50",
               "range": true,
               "refId": "A"
             },
@@ -1895,7 +3636,7 @@
               },
               "editorMode": "code",
               "expr": "order_generator_publish_duration_seconds:p95_1m",
-              "legendFormat": "p95",
+              "legendFormat": "P95",
               "range": true,
               "refId": "B"
             },
@@ -1906,7 +3647,7 @@
               },
               "editorMode": "code",
               "expr": "order_generator_publish_duration_seconds:p99_1m",
-              "legendFormat": "p99",
+              "legendFormat": "P99",
               "range": true,
               "refId": "C"
             }
@@ -1918,7 +3659,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
-          "gridPos": {"h":8,"w":24,"x":0,"y":56},
+          "gridPos": {"h":8,"w":24,"x":0,"y":136},
           "id": 54,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "rate(order_generator_published_orders_total[1m])", "legendFormat": "confirmed orders/s", "range": true, "refId": "A"}, {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "rate(order_generator_publish_attempts_total[1m])", "legendFormat": "publish attempts/s", "range": true, "refId": "B"}],
@@ -1928,7 +3669,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "ops"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":0,"y":64},
+          "gridPos": {"h":8,"w":24,"x":0,"y":144},
           "id": 55,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (outcome) (rate(order_generator_publish_outcomes_total{outcome=~\"returned|failed|interrupted|error\"}[1m]))", "legendFormat": "{{outcome}}", "range": true, "refId": "A"}],
@@ -1938,7 +3679,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
           "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"}, "mappings": [], "unit": "short"}, "overrides": []},
-          "gridPos": {"h":8,"w":12,"x":12,"y":64},
+          "gridPos": {"h":8,"w":24,"x":0,"y":152},
           "id": 56,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
           "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "order_generator_generation_multiplier", "legendFormat": "generation multiplier", "range": true, "refId": "A"}],
@@ -1958,166 +3699,46 @@
   ],
   "templating": {
     "list": [
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
+        {
+          "current": {
+            "selected": false,
+            "text": "",
+            "value": ""
+          },
+          "hide": 0,
+          "includeAll": false,
+          "label": "Prometheus data source",
+          "name": "DS_PROMETHEUS",
+          "query": "prometheus",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
         },
-        "hide": 0,
-        "includeAll": false,
-        "label": "Prometheus data source",
-        "name": "DS_PROMETHEUS",
-        "query": "prometheus",
-        "refresh": 1,
-        "regex": "",
-        "type": "datasource"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(food_order_delivery_duration_seconds_bucket, order_type)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Order type",
-        "multi": false,
-        "name": "order_type",
-        "options": [],
-        "query": "label_values(food_order_delivery_duration_seconds_bucket, order_type)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(driver_selection_duration_seconds_bucket, outcome)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Driver selection outcome",
-        "multi": false,
-        "name": "selection_outcome",
-        "options": [],
-        "query": "label_values(driver_selection_duration_seconds_bucket, outcome)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(delivery_assignment_duration_seconds_bucket, outcome)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Assignment outcome",
-        "multi": false,
-        "name": "assignment_outcome",
-        "options": [],
-        "query": "label_values(delivery_assignment_duration_seconds_bucket, outcome)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(db_query_duration_seconds_bucket, operation)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Database operation",
-        "multi": false,
-        "name": "db_operation",
-        "options": [],
-        "query": "label_values(db_query_duration_seconds_bucket, operation)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(db_query_duration_seconds_bucket, outcome)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Database outcome",
-        "multi": false,
-        "name": "db_outcome",
-        "options": [],
-        "query": "label_values(db_query_duration_seconds_bucket, outcome)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "definition": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Compose project",
-        "multi": false,
-        "name": "compose_project",
-        "options": [],
-        "query": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      }
-    ]
+        {
+          "current": {
+            "selected": false,
+            "text": "",
+            "value": ""
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "definition": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
+          "hide": 0,
+          "includeAll": false,
+          "label": "Compose project",
+          "multi": false,
+          "name": "compose_project",
+          "options": [],
+          "query": "label_values(docker_container_cpu_usage_percent{com_docker_compose_service=\"router-service\"}, com_docker_compose_project)",
+          "refresh": 1,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        }
+      ]
   },
   "time": {
     "from": "now-1h",
@@ -2127,6 +3748,6 @@
   "timezone": "browser",
   "title": "Food Ordering Platform Overview",
   "uid": "food-ordering-overview",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
