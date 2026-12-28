@@ -264,14 +264,14 @@ containing the Online Order schema.
 Start the no-index environment:
 
 ```powershell
-docker compose -f compose.yaml -f compose.no-index.yaml up --build -d --wait
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark up --build -d --wait
 ```
 
 Render the configuration before startup and verify the expected database hosts:
 
 ```powershell
-docker compose -f compose.yaml -f compose.no-index.yaml config
-docker compose -f compose.yaml -f compose.no-index.yaml ps
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark config
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark ps
 ```
 
 The normal environment is run separately without `compose.no-index.yaml`:
@@ -287,9 +287,9 @@ no-index measurement.
 Verify the application tables before collecting benchmark results:
 
 ```powershell
-docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U online_service -d online_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
-docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U in_store_service -d in_store_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
-docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U delivery_service -d delivery -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('deliveries', 'drivers', 'simulator_dispatch', 'driver_transitions', 'driver_daily_completions');"
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark exec -T postgres-no-index psql -U online_service -d online_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark exec -T postgres-no-index psql -U in_store_service -d in_store_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark exec -T postgres-no-index psql -U delivery_service -d delivery -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('deliveries', 'drivers', 'simulator_dispatch', 'driver_transitions', 'driver_daily_completions');"
 ```
 
 Each command must report `0`. PostgreSQL system and migration-history tables are
@@ -299,8 +299,8 @@ To dispose of only the no-index experiment, stop and remove this Compose
 service, then remove its explicitly named volume:
 
 ```powershell
-docker compose -f compose.yaml -f compose.no-index.yaml stop postgres-no-index
-docker compose -f compose.yaml -f compose.no-index.yaml rm -f postgres-no-index
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark stop postgres-no-index
+docker compose -f compose.yaml -f compose.no-index.yaml --profile no-index-benchmark rm -f postgres-no-index
 docker volume rm food-ordering-platform_postgres_no_index_data
 ```
 

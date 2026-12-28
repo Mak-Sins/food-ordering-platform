@@ -8,9 +8,9 @@
 
 ## 2. Variant-aware measurements
 
-- [ ] 2.1 Add `database_variant=no-index` to the experiment scrape configuration and make Grafana benchmark queries select that variant; verify the queries return only no-index series without changing the default/master configuration.
-- [ ] 2.2 Extend the load-test runner to record the no-index variant with the configured workload and measurements while preserving missing-metric reporting; add Pester coverage and verify it with `Invoke-Pester -Script .\scripts\run-load-test.Tests.ps1`.
+- [x] 2.1 Add `database_variant=no-index` to the experiment scrape configuration and make Grafana benchmark queries select that variant; verify the queries return only no-index series without changing the default/master configuration.
+- [x] 2.2 Extend the load-test runner to record the no-index variant with the configured workload and measurements while preserving missing-metric reporting; add Pester coverage and verify it with `Invoke-Pester -Script .\scripts\run-load-test.Tests.ps1`.
 
 ## 3. End-to-end benchmark validation
 
-- [ ] 3.1 Start only the no-index experiment profile and smoke-test service readiness, a routed order's expected persistence/delivery, metrics availability, and zero application-table indexes in all three benchmark databases; verify normal database storage remains unchanged and do not switch to or modify `master`.
+- [x] 3.1 Start only the no-index experiment profile and smoke-test service readiness, a routed order's expected persistence/delivery, metrics availability, and zero application-table indexes in all three benchmark databases; verify normal database storage remains unchanged and do not switch to or modify `master`.

@@ -1814,7 +1814,7 @@
           "gridPos": {"h":8,"w":12,"x":0,"y":40},
           "id": 49,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
-          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname, state) (pg_stat_activity_count{datname=~\"delivery|in_store_orders|online_orders\"})", "legendFormat": "{{datname}} / {{state}}", "range": true, "refId": "A"}],
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname, state) (pg_stat_activity_count{database_variant=\"$database_variant\",datname=~\"delivery|in_store_orders|online_orders\"})", "legendFormat": "{{datname}} / {{state}}", "range": true, "refId": "A"}],
           "title": "PostgreSQL connections by database and state",
           "type": "timeseries"
         },
@@ -1824,7 +1824,7 @@
           "gridPos": {"h":8,"w":12,"x":12,"y":40},
           "id": 50,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
-          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_calls_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_calls_total{database_variant=\"$database_variant\",datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
           "title": "PostgreSQL statement throughput",
           "type": "timeseries"
         },
@@ -1834,7 +1834,7 @@
           "gridPos": {"h":8,"w":12,"x":0,"y":48},
           "id": 51,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
-          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_seconds_total{datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "sum by (datname) (rate(pg_stat_statements_seconds_total{database_variant=\"$database_variant\",datname=~\"delivery|in_store_orders|online_orders\"}[5m]))", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
           "title": "PostgreSQL statement execution time rate",
           "type": "timeseries"
         },
@@ -1844,7 +1844,7 @@
           "gridPos": {"h":8,"w":12,"x":12,"y":48},
           "id": 52,
           "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
-          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "pg_lock_waits_waiting{datname=~\"delivery|in_store_orders|online_orders\"}", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
+          "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "pg_lock_waits_waiting{database_variant=\"$database_variant\",datname=~\"delivery|in_store_orders|online_orders\"}", "legendFormat": "{{datname}}", "range": true, "refId": "A"}],
           "title": "PostgreSQL sessions waiting on locks",
           "type": "timeseries"
         }
@@ -3737,6 +3737,25 @@
           "skipUrlSync": false,
           "sort": 1,
           "type": "query"
+        },
+        {
+          "current": {
+            "selected": true,
+            "text": "no-index",
+            "value": "no-index"
+          },
+          "hide": 0,
+          "includeAll": false,
+          "label": "Database variant",
+          "multi": false,
+          "name": "database_variant",
+          "options": [
+            {"selected": true, "text": "no-index", "value": "no-index"},
+            {"selected": false, "text": "indexed", "value": "indexed"}
+          ],
+          "query": "no-index,indexed",
+          "skipUrlSync": false,
+          "type": "custom"
         }
       ]
   },

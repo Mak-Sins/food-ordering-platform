@@ -1,42 +1,60 @@
 services:
+  prometheus:
+    volumes:
+      - ./prometheus/prometheus.no-index.yml:/etc/prometheus/prometheus.yml:ro
+
   postgres-exporter:
+    profiles:
+      - no-index-benchmark
     environment:
       DATA_SOURCE_URI: postgres-no-index:5432/${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}?sslmode=disable
     depends_on:
+      postgres: !reset null
       postgres-no-index:
         condition: service_healthy
 
   online-order-service:
+    profiles:
+      - no-index-benchmark
     environment:
       SPRING_PROFILES_ACTIVE: no-index
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-no-index:5432/${ONLINE_ORDER_DB:?Set ONLINE_ORDER_DB}
     depends_on:
+      postgres: !reset null
       postgres-no-index:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
   in-store-order-service:
+    profiles:
+      - no-index-benchmark
     environment:
       SPRING_PROFILES_ACTIVE: no-index
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-no-index:5432/${IN_STORE_ORDER_DB:?Set IN_STORE_ORDER_DB}
     depends_on:
+      postgres: !reset null
       postgres-no-index:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
   delivery-service:
+    profiles:
+      - no-index-benchmark
     environment:
       SPRING_PROFILES_ACTIVE: no-index
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-no-index:5432/${DELIVERY_DB:?Set DELIVERY_DB}
     depends_on:
+      postgres: !reset null
       postgres-no-index:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
   postgres-no-index:
+    profiles:
+      - no-index-benchmark
     image: postgres:17-alpine
     command:
       - postgres
@@ -70,6 +88,18 @@ services:
       - ./database/init:/docker-entrypoint-initdb.d:ro
     networks:
       - platform
+
+  postgres:
+    profiles:
+      - indexed-only
+
+  router-service:
+    profiles:
+      - no-index-benchmark
+
+  courier-simulator:
+    profiles:
+      - no-index-benchmark
 
 volumes:
   postgres_no_index_data:

@@ -2,6 +2,15 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $scriptDirectory "run-load-test.ps1") -TestMode
 
 Describe "run-load-test parameter validation" {
+    It "accepts indexed and no-index database variants" {
+        { Assert-SupportedDatabaseVariant -Value "indexed" } | Should Not Throw
+        { Assert-SupportedDatabaseVariant -Value "no-index" } | Should Not Throw
+    }
+
+    It "rejects unsupported database variants" {
+        { Assert-SupportedDatabaseVariant -Value "baseline" } | Should Throw
+    }
+
     It "accepts every supported multiplier" {
         foreach ($value in @(1, 5, 10, 20, 30, 40, 50)) {
             { Assert-SupportedMultiplier -Value $value } | Should Not Throw

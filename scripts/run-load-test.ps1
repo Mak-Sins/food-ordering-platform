@@ -12,6 +12,8 @@ param(
 
     [string]$LoadTestComposeFile = "compose.load-test.yaml",
 
+    [string]$DatabaseVariant = "indexed",
+
     [int]$MaximumDurationSeconds = 3600,
 
     [string]$SummaryDirectory = "load-test-results",
@@ -39,6 +41,14 @@ function Assert-BoundedDuration {
 
     if ($Value -lt 1 -or $Value -gt $Maximum) {
         throw "Duration must be between 1 and $Maximum seconds."
+    }
+}
+
+function Assert-SupportedDatabaseVariant {
+    param([Parameter(Mandatory = $true)][string]$Value)
+
+    if ($Value -notin @("indexed", "no-index")) {
+        throw "Unsupported database variant '$Value'. Supported values: indexed, no-index."
     }
 }
 
@@ -272,7 +282,8 @@ function New-LoadTestSummary {
         [Parameter(Mandatory = $true)][int]$Multiplier,
         [Parameter(Mandatory = $true)][DateTimeOffset]$StartTime,
         [Parameter(Mandatory = $true)][DateTimeOffset]$EndTime,
-        [string]$OperatorNote = ""
+        [string]$OperatorNote = "",
+        [string]$DatabaseVariant = "indexed"
     )
 
     $duration = [Math]::Max(0, [int][Math]::Ceiling(($EndTime - $StartTime).TotalSeconds))
@@ -358,6 +369,7 @@ function New-LoadTestSummary {
         endedAtUtc = $EndTime.ToString("o")
         durationSeconds = $duration
         selectedMultiplier = $Multiplier
+        databaseVariant = $DatabaseVariant
         operatorNote = $OperatorNote
         resetMultiplier = 1
         throughput = [ordered]@{
@@ -590,6 +602,7 @@ function Start-BoundedWait {
 if (-not $TestMode) {
     Assert-SupportedMultiplier -Value $Multiplier
     Assert-BoundedDuration -Value $DurationSeconds -Maximum $MaximumDurationSeconds
+    Assert-SupportedDatabaseVariant -Value $DatabaseVariant
 
     $composeArgs = @("-f", $ComposeFile)
     if (-not [string]::IsNullOrWhiteSpace($LoadTestComposeFile) -and (Test-Path $LoadTestComposeFile)) {
@@ -620,7 +633,8 @@ if (-not $TestMode) {
             -Multiplier $Multiplier `
             -StartTime $StartTime `
             -EndTime $EndTime `
-            -OperatorNote $OperatorNote
+            -OperatorNote $OperatorNote `
+            -DatabaseVariant $DatabaseVariant
         $summary["grafanaAnnotations"] = Get-GrafanaAnnotationStatus `
             -Multiplier $Multiplier `
             -StartTime $StartTime `
