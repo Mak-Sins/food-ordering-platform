@@ -253,6 +253,61 @@ keeps one-second collection enabled. The dashboard's **Load Test** row uses
 the one-minute recording rules when this overlay is active; those panels have
 no data in normal mode.
 
+#### No-index database experiment
+
+The no-index benchmark uses an isolated PostgreSQL service and volume. It does
+not replace or modify the normal `postgres` service or `postgres_data` volume.
+The three order/delivery services are started with their explicit `no-index`
+Spring profiles, and the PostgreSQL exporter is pointed at the benchmark database
+containing the Online Order schema.
+
+Start the no-index environment:
+
+```powershell
+docker compose -f compose.yaml -f compose.no-index.yaml up --build -d --wait
+```
+
+Render the configuration before startup and verify the expected database hosts:
+
+```powershell
+docker compose -f compose.yaml -f compose.no-index.yaml config
+docker compose -f compose.yaml -f compose.no-index.yaml ps
+```
+
+The normal environment is run separately without `compose.no-index.yaml`:
+
+```powershell
+docker compose up --build -d --wait
+```
+
+Capture the indexed baseline only from an operator-run checkout of `master`.
+Do not switch the current experiment branch or modify `master` as part of the
+no-index measurement.
+
+Verify the application tables before collecting benchmark results:
+
+```powershell
+docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U online_service -d online_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
+docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U in_store_service -d in_store_orders -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('orders', 'delivery_outbox');"
+docker compose -f compose.yaml -f compose.no-index.yaml exec -T postgres-no-index psql -U delivery_service -d delivery -c "SELECT COUNT(*) AS application_indexes FROM pg_indexes WHERE schemaname = 'public' AND tablename IN ('deliveries', 'drivers', 'simulator_dispatch', 'driver_transitions', 'driver_daily_completions');"
+```
+
+Each command must report `0`. PostgreSQL system and migration-history tables are
+not application tables.
+
+To dispose of only the no-index experiment, stop and remove this Compose
+service, then remove its explicitly named volume:
+
+```powershell
+docker compose -f compose.yaml -f compose.no-index.yaml stop postgres-no-index
+docker compose -f compose.yaml -f compose.no-index.yaml rm -f postgres-no-index
+docker volume rm food-ordering-platform_postgres_no_index_data
+```
+
+Do not use a broad `down --volumes` command for this experiment. This disposal
+sequence leaves `postgres_data`, `prometheus_data`, RabbitMQ, and other normal
+named volumes intact.
+
 #### Container and database exporters
 
 The normal stack starts the Docker Engine stats exporter, its API proxy, and
